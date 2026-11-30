@@ -15,6 +15,7 @@ template "parrot" {
   version = "7.4"
   registry = "ghcr.io/vmlabdev/vmlab-templates/parrot"
   profile = "linux-modern"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 2
   memory  = 4GiB
   disk    = 40GiB

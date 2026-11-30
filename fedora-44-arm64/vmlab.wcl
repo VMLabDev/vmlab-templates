@@ -15,6 +15,7 @@ template "fedora-44" {
   registry = "ghcr.io/vmlabdev/vmlab-templates/fedora-44"
   profile  = "linux-modern"
   firmware = "ovmf"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus     = 2
   memory   = 2GiB
   disk     = 20GiB

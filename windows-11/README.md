@@ -9,7 +9,7 @@ vmlab refuses to clone it with a message to upgrade.
 
 Builds `x86_64/windows-11` into the local template store from the Microsoft Evaluation
 Center ISO (downloaded and sha256-verified automatically), fully unattended via
-`unattend/autounattend.xml`. The `windows-11` profile supplies the q35/OVMF + secure boot + TPM 2.0 hardware Windows 11 requires.
+`unattend/autounattend.xml`. The `windows-11` profile supplies the q35, secure-boot-capable OVMF and TPM 2.0 hardware Windows 11 requires. Secure Boot is off: the template sets `secure_boot = false` for the build and every clone, as every template does (see [ADR 0007](../docs/adr/0007-secure-boot-off.md)).
 
 ```sh
 ./fetch-deps.sh          # one-time: virtio drivers + guest MSIs into unattend/
@@ -120,9 +120,8 @@ Using it:
   host's default. Without a `gpu {}` block the clone boots with plain
   `virtio-vga` (nothing of the build GPU is recorded): the package's driver
   binds to that device but cannot start on it, so there is no 3D.
-- `secure_boot = false` is recorded in the variant, so `#win3d` clones boot
-  without Secure Boot (the `windows-11` profile turns Secure Boot on) and the test-signed
-  driver loads; `standard` clones are unaffected.
+- The base records `secure_boot = false` and the variant follows it, so
+  `#win3d` clones boot without Secure Boot and the test-signed driver loads.
 - The sysprep answer file is shared with `standard` and unchanged (no
   `PersistAllDeviceInstalls`): generalize keeps the package in the driver
   store and drops the device binding, and the clone's specialize pass binds

@@ -67,6 +67,7 @@ template "alpine-3.23" {
   registry = "ghcr.io/vmlabdev/vmlab-templates/alpine-3.23"
   profile  = "linux-modern"
   firmware = "ovmf"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus     = 1
   memory   = 1GiB
   disk     = 10GiB
@@ -103,6 +104,7 @@ template "alpine-3.23" {
   version = "3.23"
   registry = "ghcr.io/vmlabdev/vmlab-templates/alpine-3.23"
   profile = "linux-modern"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 1
   memory  = 1GiB
   disk    = 10GiB
@@ -183,6 +185,7 @@ template "debian-13" {
   registry = "ghcr.io/vmlabdev/vmlab-templates/debian-13"
   profile  = "linux-modern"
   firmware = "ovmf"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus     = 2
   memory   = 2GiB
   disk     = 20GiB
@@ -220,6 +223,7 @@ template "debian-13" {
   version = "13.20261001"
   registry = "ghcr.io/vmlabdev/vmlab-templates/debian-13"
   profile = "linux-modern"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 2
   memory  = 2GiB
   disk    = 20GiB
@@ -259,6 +263,7 @@ template "debian-13" {
   registry = "ghcr.io/vmlabdev/vmlab-templates/debian-13"
   profile  = "linux-modern"
   firmware = "ovmf"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus     = 2
   memory   = 2GiB
   disk     = 20GiB
@@ -322,6 +327,7 @@ template "fedora-44" {
   registry = "ghcr.io/vmlabdev/vmlab-templates/fedora-44"
   profile  = "linux-modern"
   firmware = "ovmf"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus     = 2
   memory   = 2GiB
   disk     = 20GiB
@@ -357,6 +363,7 @@ template "fedora-44" {
   version = "44.1"
   registry = "ghcr.io/vmlabdev/vmlab-templates/fedora-44"
   profile = "linux-modern"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 2
   memory  = 2GiB
   disk    = 20GiB
@@ -395,6 +402,7 @@ template "fedora-42" {
   registry = "ghcr.io/vmlabdev/vmlab-templates/fedora-42"
   profile  = "linux-modern"
   firmware = "ovmf"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus     = 2
   memory   = 2GiB
   disk     = 20GiB
@@ -476,6 +484,7 @@ template "home-assistant" {
   // Sealed appliance: no way to install the vmlab agent (no ready/exec).
   agent    = false
   firmware = "ovmf"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus     = 2
   memory   = 2GiB
   disk     = 32GiB
@@ -550,6 +559,7 @@ template "macos-tahoe" {
   arch    = "x86_64"
   version = "26.7"
   profile = "macos"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   disk    = 80GiB
 
   source "scratch" { }
@@ -588,6 +598,7 @@ template "nixos-25.11" {
   version = "25.11"
   registry = "ghcr.io/vmlabdev/vmlab-templates/nixos-25.11"
   profile = "linux-modern"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 2
   memory  = 4GiB
   disk    = 20GiB
@@ -625,6 +636,7 @@ template "parrot" {
   version = "7.4"
   registry = "ghcr.io/vmlabdev/vmlab-templates/parrot"
   profile = "linux-modern"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 2
   memory  = 4GiB
   disk    = 40GiB
@@ -656,6 +668,7 @@ template "rocky-9" {
   version = "9.8"
   registry = "ghcr.io/vmlabdev/vmlab-templates/rocky-9"
   profile = "linux-modern"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 2
   memory  = 2GiB
   disk    = 20GiB
@@ -703,6 +716,7 @@ template "steamos" {
   version  = "3.8.14"
   registry = "ghcr.io/vmlabdev/vmlab-templates/steamos"
   profile  = "linux-modern"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus     = 4
   memory   = 8GiB
 
@@ -778,6 +792,7 @@ template "ubuntu-24.04" {
   version = "24.04.4"
   registry = "ghcr.io/vmlabdev/vmlab-templates/ubuntu-24.04"
   profile = "linux-modern"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 2
   memory  = 4GiB
   disk    = 20GiB
@@ -859,6 +874,7 @@ template "ubuntu-24.04" {
   registry = "ghcr.io/vmlabdev/vmlab-templates/ubuntu-24.04"
   profile  = "linux-modern"
   firmware = "ovmf"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus     = 2
   memory   = 2GiB
   disk     = 20GiB
@@ -898,6 +914,7 @@ template "ubuntu-24.04" {
   registry = "ghcr.io/vmlabdev/vmlab-templates/ubuntu-24.04"
   profile  = "linux-modern"
   firmware = "ovmf"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus     = 2
   memory   = 2GiB
   disk     = 20GiB
@@ -927,8 +944,8 @@ template "ubuntu-24.04" {
 //   ./fetch-deps.sh        # one-time: pull virtio drivers + MSIs into unattend/
 //   vmlab template build   # ~30-45 minutes
 //
-// Windows 10 needs no TPM/secure boot, so the windows-10 profile leaves
-// both off. The eval ISO is licensed for 90 days — see README.md.
+// Windows 10 needs no TPM, so the windows-10 profile leaves it off. Secure
+// Boot is off, as in every template. The eval ISO is licensed for 90 days — see README.md.
 
 
 template "windows-10" {
@@ -936,6 +953,7 @@ template "windows-10" {
   version = "19045.2006"
   registry = "ghcr.io/vmlabdev/vmlab-templates/windows-10"
   profile = "windows-10"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 4
   memory  = 8GiB
   disk    = 60GiB
@@ -974,8 +992,8 @@ template "windows-10" {
   variant "win3d" {
     description = "Standard plus the vmlab-win3d 3D driver package (test-signed; clones need gpu { mode = \"vulkan\" })"
     // The package is test-signed: the build boot turns test signing on, and
-    // every clone boots without Secure Boot too, or Windows ignores it.
-    secure_boot = false
+    // Windows loads it only with Secure Boot off, which the template's
+    // `secure_boot = false` gives this variant's build and every clone.
     // The build VM needs a virtio-gpu device with VIRGL and blob resources,
     // or the KMD never starts and the installer's verify fails. This build
     // gpu {} (vmlab 0.31.0-alpha or later) is resolved like a lab VM's: the
@@ -1019,6 +1037,7 @@ template "windows-11-arm64" {
   version = "26100.1742"
   registry = "ghcr.io/vmlabdev/vmlab-templates/windows-11-arm64"
   profile = "windows-11"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 4
   memory  = 8GiB
   disk    = 60GiB
@@ -1053,8 +1072,8 @@ template "windows-11-arm64" {
 //   ./fetch-deps.sh        # one-time: pull virtio drivers + MSIs into unattend/
 //   vmlab template build   # ~30-45 minutes
 //
-// The windows-11 profile supplies the TPM 2.0 + secure boot Windows 11
-// requires. The eval ISO is licensed for 90 days — see README.md.
+// The windows-11 profile supplies the TPM 2.0 and the secure-boot-capable
+// OVMF Windows 11 requires. Secure Boot itself is off, as in every template. The eval ISO is licensed for 90 days — see README.md.
 
 
 template "windows-11" {
@@ -1062,6 +1081,7 @@ template "windows-11" {
   version = "26100.1742"
   registry = "ghcr.io/vmlabdev/vmlab-templates/windows-11"
   profile = "windows-11"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 4
   memory  = 8GiB
   disk    = 60GiB
@@ -1100,8 +1120,8 @@ template "windows-11" {
   variant "win3d" {
     description = "Standard plus the vmlab-win3d 3D driver package (test-signed; clones need gpu { mode = \"vulkan\" })"
     // The package is test-signed: the build boot turns test signing on, and
-    // every clone boots without Secure Boot too, or Windows ignores it.
-    secure_boot = false
+    // Windows loads it only with Secure Boot off, which the template's
+    // `secure_boot = false` gives this variant's build and every clone.
     // The build VM needs a virtio-gpu device with VIRGL and blob resources,
     // or the KMD never starts and the installer's verify fails. This build
     // gpu {} (vmlab 0.31.0-alpha or later) is resolved like a lab VM's: the
@@ -1979,6 +1999,7 @@ template "windows-server-2019-core" {
   version = "17763.737"
   registry = "ghcr.io/vmlabdev/vmlab-templates/windows-server-2019-core"
   profile = "windows-server"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 4
   memory  = 8GiB
   disk    = 60GiB
@@ -2018,6 +2039,7 @@ template "windows-server-2019" {
   version = "17763.737"
   registry = "ghcr.io/vmlabdev/vmlab-templates/windows-server-2019"
   profile = "windows-server"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 4
   memory  = 8GiB
   disk    = 60GiB
@@ -2063,6 +2085,7 @@ template "windows-server-2022-core" {
   version = "20348.169"
   registry = "ghcr.io/vmlabdev/vmlab-templates/windows-server-2022-core"
   profile = "windows-server"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 4
   memory  = 8GiB
   disk    = 60GiB
@@ -2102,6 +2125,7 @@ template "windows-server-2022" {
   version = "20348.169"
   registry = "ghcr.io/vmlabdev/vmlab-templates/windows-server-2022"
   profile = "windows-server"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 4
   memory  = 8GiB
   disk    = 60GiB
@@ -2147,6 +2171,7 @@ template "windows-server-2025-core" {
   version = "26100.1742"
   registry = "ghcr.io/vmlabdev/vmlab-templates/windows-server-2025-core"
   profile = "windows-server"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 4
   memory  = 8GiB
   disk    = 60GiB
@@ -2186,6 +2211,7 @@ template "windows-server-2025" {
   version = "26100.1742"
   registry = "ghcr.io/vmlabdev/vmlab-templates/windows-server-2025"
   profile = "windows-server"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 4
   memory  = 8GiB
   disk    = 60GiB

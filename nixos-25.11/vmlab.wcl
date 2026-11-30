@@ -16,6 +16,7 @@ template "nixos-25.11" {
   version = "25.11"
   registry = "ghcr.io/vmlabdev/vmlab-templates/nixos-25.11"
   profile = "linux-modern"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 2
   memory  = 4GiB
   disk    = 20GiB

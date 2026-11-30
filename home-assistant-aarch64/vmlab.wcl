@@ -23,6 +23,7 @@ template "home-assistant" {
   // Sealed appliance: no way to install the vmlab agent (no ready/exec).
   agent    = false
   firmware = "ovmf"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus     = 2
   memory   = 2GiB
   disk     = 32GiB

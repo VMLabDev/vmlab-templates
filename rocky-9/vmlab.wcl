@@ -13,6 +13,7 @@ template "rocky-9" {
   version = "9.8"
   registry = "ghcr.io/vmlabdev/vmlab-templates/rocky-9"
   profile = "linux-modern"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 2
   memory  = 2GiB
   disk    = 20GiB

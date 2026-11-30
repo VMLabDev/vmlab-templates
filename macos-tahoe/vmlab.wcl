@@ -23,6 +23,7 @@ template "macos-tahoe" {
   arch    = "x86_64"
   version = "26.7"
   profile = "macos"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   disk    = 80GiB
 
   source "scratch" { }
