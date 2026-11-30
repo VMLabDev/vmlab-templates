@@ -8,7 +8,7 @@ introduced. The first-boot script also calls `vm.boot_id()` and
 
 Builds `x86_64/windows-10` into the local template store from the Microsoft Evaluation
 Center ISO (downloaded and sha256-verified automatically), fully unattended via
-`unattend/autounattend.xml`. Windows 10 needs no TPM/secure boot, so the `windows-10` profile leaves both off.
+`unattend/autounattend.xml`. Windows 10 needs no TPM, so the `windows-10` profile leaves it off. Secure Boot is off: the template sets `secure_boot = false` for the build and every clone, as every template does (see [ADR 0007](../docs/adr/0007-secure-boot-off.md)).
 
 ```sh
 ./fetch-deps.sh          # one-time: virtio drivers + guest MSIs into unattend/
@@ -119,9 +119,8 @@ Using it:
   host's default. Without a `gpu {}` block the clone boots with plain
   `virtio-vga` (nothing of the build GPU is recorded): the package's driver
   binds to that device but cannot start on it, so there is no 3D.
-- `secure_boot = false` is recorded in the variant, so `#win3d` clones boot
-  without Secure Boot (the `windows-10` profile leaves Secure Boot off anyway) and the test-signed
-  driver loads; `standard` clones are unaffected.
+- The base records `secure_boot = false` and the variant follows it, so
+  `#win3d` clones boot without Secure Boot and the test-signed driver loads.
 - The sysprep answer file is shared with `standard` and unchanged (no
   `PersistAllDeviceInstalls`): generalize keeps the package in the driver
   store and drops the device binding, and the clone's specialize pass binds

@@ -6,8 +6,8 @@
 //   ./fetch-deps.sh        # one-time: pull virtio drivers + MSIs into unattend/
 //   vmlab template build   # ~30-45 minutes
 //
-// Windows 10 needs no TPM/secure boot, so the windows-10 profile leaves
-// both off. The eval ISO is licensed for 90 days — see README.md.
+// Windows 10 needs no TPM, so the windows-10 profile leaves it off. Secure
+// Boot is off, as in every template. The eval ISO is licensed for 90 days — see README.md.
 
 import <vmlab.wcl>
 
@@ -16,6 +16,7 @@ template "windows-10" {
   version = "19045.2006"
   registry = "ghcr.io/vmlabdev/vmlab-templates/windows-10"
   profile = "windows-10"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 4
   memory  = 8GiB
   disk    = 60GiB
@@ -54,8 +55,8 @@ template "windows-10" {
   variant "win3d" {
     description = "Standard plus the vmlab-win3d 3D driver package (test-signed; clones need gpu { mode = \"vulkan\" })"
     // The package is test-signed: the build boot turns test signing on, and
-    // every clone boots without Secure Boot too, or Windows ignores it.
-    secure_boot = false
+    // Windows loads it only with Secure Boot off, which the template's
+    // `secure_boot = false` gives this variant's build and every clone.
     // The build VM needs a virtio-gpu device with VIRGL and blob resources,
     // or the KMD never starts and the installer's verify fails. This build
     // gpu {} (vmlab 0.31.0-alpha or later) is resolved like a lab VM's: the

@@ -21,6 +21,7 @@ template "windows-server-2022-core" {
   version = "20348.169"
   registry = "ghcr.io/vmlabdev/vmlab-templates/windows-server-2022-core"
   profile = "windows-server"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 4
   memory  = 8GiB
   disk    = 60GiB

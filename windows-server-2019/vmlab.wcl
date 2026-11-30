@@ -15,6 +15,7 @@ template "windows-server-2019" {
   version = "17763.737"
   registry = "ghcr.io/vmlabdev/vmlab-templates/windows-server-2019"
   profile = "windows-server"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus    = 4
   memory  = 8GiB
   disk    = 60GiB

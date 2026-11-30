@@ -179,6 +179,10 @@ on its own with `just windows-11-arm64-build`. See its README.
   vmlab under `~/.cache/vmlab/artefacts/`.
 - Build VMs get NAT (`nic { nat = true }`) for package installs during
   provisioning.
+- Secure Boot is off. Every template that boots UEFI firmware sets
+  `secure_boot = false`, so its build and its clones boot without Secure Boot
+  on any vmlab version. See
+  [ADR 0007](docs/adr/0007-secure-boot-off.md).
 
 ## Usage
 

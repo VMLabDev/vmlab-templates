@@ -25,6 +25,7 @@ template "steamos" {
   version  = "3.8.14"
   registry = "ghcr.io/vmlabdev/vmlab-templates/steamos"
   profile  = "linux-modern"
+  secure_boot = false  // the build and every clone: docs/adr/0007-secure-boot-off.md
   cpus     = 4
   memory   = 8GiB
 
