@@ -142,7 +142,7 @@ template "alpine-3.23" {
 
 template "arch" {
   arch     = "x86_64"
-  version  = "20260901"
+  version  = "20261201"
   registry = "ghcr.io/vmlabdev/vmlab-templates/arch"
   profile  = "linux-modern"
   firmware = "seabios"
@@ -151,8 +151,8 @@ template "arch" {
   disk     = 20GiB
 
   source "qcow2" {
-    url    = "https://geo.mirror.pkgbuild.com/images/v20260901.583572/Arch-Linux-x86_64-cloudimg-20260901.583572.qcow2"
-    sha256 = "e3e688f97a71b265ce202905a504253f60f3680cf57d011a45411c43bedfa930"
+    url    = "https://geo.mirror.pkgbuild.com/images/v20261201.633489/Arch-Linux-x86_64-cloudimg-20261201.633489.qcow2"
+    sha256 = "5f4797b16fa8a3eb8a0fcb1bb14ba779e5f229122a23c605715ad43a4d57f361"
   }
 
   media { kind = "iso" from = "./arch/cloudinit/" label = "CIDATA" }
