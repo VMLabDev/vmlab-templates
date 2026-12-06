@@ -176,6 +176,29 @@ fn reboot_for_logon(lab: Lab, vm: Machine) -> Result[unit, string] {
     Ok(())
 }
 
+// Let Windows servicing settle before the end-state check. A patched base
+// runs a component servicing session (CbsAuto) shortly after each fresh boot
+// and marks a reboot as pending (windows-11 26100, 2026-12-06: the only
+// failed check was "reboot pending: CBS RebootPending", after both win3d
+// restarts). One or two more restarts clear it.
+fn settle_servicing(lab: Lab, vm: Machine) -> Result[unit, string] {
+    let probe = "'PENDING=' + ((Test-Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Component Based Servicing\\RebootPending') -or (Test-Path 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Auto Update\\RebootRequired'))"
+    for round in 0..3 {
+        let r = exec_ok(lab, vm, "powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", probe])?
+        if !r.stdout.contains("PENDING=True") {
+            return Ok(())
+        }
+        let before = vm.boot_id()?
+        lab.log(fmt("win3d: Windows servicing has a reboot pending; restarting (round {}, boot id {})", round, before))
+        let req = vm.exec_timeout("cmd.exe", ["/c", "shutdown /r /t 5 /f"], 60)
+        vm.wait_rebooted(before, 1800)?
+        // Give servicing time to run its startup work before probing again.
+        vmlab::sleep_ms(120000)
+    }
+    lab.log("win3d: a reboot is still pending after 3 restarts; the end-state check reports it")
+    Ok(())
+}
+
 fn setup(lab: Lab) -> Result[unit, string] {
     let vm = lab.vm("build")?
     vm.wait_ready(1800)?
@@ -199,6 +222,7 @@ fn setup(lab: Lab) -> Result[unit, string] {
     // The end state generalize.ws seals, checked after the autologon
     // reboot above so nothing of it can be left behind. Cleanup comes last:
     // it removes C:\vmlab-win3d, the verify script included.
+    settle_servicing(lab, vm)?
     let st = verify(lab, vm, "Static", 600)?
     if st.exit_code != 0 {
         return Err(fmt("win3d end-state checks failed (exit {}); see the verify output above", st.exit_code))
