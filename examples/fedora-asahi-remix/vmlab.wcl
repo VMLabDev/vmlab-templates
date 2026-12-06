@@ -1,0 +1,25 @@
+// Smoke-test the fedora-asahi-remix template: boot aarch64/fedora-asahi-remix
+// on the Apple M1 machine (board j274, vmlab-hv) on a NAT'd segment and watch
+// the console. Build the template first (it is local-only, see
+// fedora-asahi-remix/README.md), then from the repo root:
+//
+//   just example-up fedora-asahi-remix       # bring it up and open the console
+//   just example-down fedora-asahi-remix     # tear it down
+//
+// The board, the m1n1 Mach-O and the eight cores are inherited from the
+// template. The NIC is the board's USB network adapter.
+
+import <vmlab.wcl>
+
+lab "fedora-asahi-remix" {
+
+  segment "lan" {
+    subnet = "10.99.0.0/24"
+    nat    = true
+  }
+
+  vm "mac" {
+    template = "aarch64/fedora-asahi-remix"
+    nic { segment = "lan" }
+  }
+}
