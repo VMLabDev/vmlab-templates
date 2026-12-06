@@ -14,12 +14,31 @@ use vmlab
 
 fn boot_from_dvd(lab: Lab, vm: Vm) -> Result[unit, string] {
     for attempt in 0..4 {
-        // Spam enter through the prompt's window.
+        // Press enter through the prompt's window, and stop as soon as the
+        // prompt is gone or Setup is on screen: Setup can come up inside the
+        // window, and its "Installing Windows" page has the focus on Cancel
+        // (windows-11, 2026-12-06: the presses cancelled Setup at 17% and the
+        // build sat under "Are you sure you want to quit?" until its timeout).
+        let seen = false
         for i in 0..30 {
             let k = vm.send_keys("enter")   // bind unused Result
             vmlab::sleep_ms(1000)
+            let txt = match vm.ocr() {
+                Ok(s) => s,
+                Err(e) => "",
+            }
+            if txt.contains("Setup") || txt.contains("Installing Windows") {
+                break
+            }
+            if txt.contains("Press any key") || txt.contains("boot from CD") {
+                seen = true
+            } else if seen {
+                break
+            }
         }
         // If we missed it, OVMF falls through to its shell; reset and retry.
+        // The shell takes a few seconds to come up after the prompt is gone.
+        vmlab::sleep_ms(5000)
         let screen = vm.ocr()?
         if screen.contains("Shell>") || screen.contains("UEFI Interactive Shell") {
             lab.log(fmt("missed the boot prompt (attempt {}), resetting", attempt))
