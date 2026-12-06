@@ -14,12 +14,31 @@ use vmlab
 
 fn boot_from_dvd(lab: Lab, vm: Vm) -> Result[unit, string] {
     for attempt in 0..4 {
-        // Spam enter through the prompt's window.
+        // Press enter through the prompt's window, and stop as soon as the
+        // prompt is gone or Setup is on screen: Setup can come up inside the
+        // window, and its "Installing Windows" page has the focus on Cancel
+        // (windows-11, 2026-12-06: the presses cancelled Setup at 17% and the
+        // build sat under "Are you sure you want to quit?" until its timeout).
+        let seen = false
         for i in 0..30 {
             let k = vm.send_keys("enter")   // bind unused Result
             vmlab::sleep_ms(1000)
+            let txt = match vm.ocr() {
+                Ok(s) => s,
+                Err(e) => "",
+            }
+            if txt.contains("Setup") || txt.contains("Installing Windows") {
+                break
+            }
+            if txt.contains("Press any key") || txt.contains("boot from CD") {
+                seen = true
+            } else if seen {
+                break
+            }
         }
         // If we missed it, OVMF falls through to its shell; reset and retry.
+        // The shell takes a few seconds to come up after the prompt is gone.
+        vmlab::sleep_ms(5000)
         let screen = vm.ocr()?
         if screen.contains("Shell>") || screen.contains("UEFI Interactive Shell") {
             lab.log(fmt("missed the boot prompt (attempt {}), resetting", attempt))
@@ -48,13 +67,19 @@ fn install(lab: Lab) -> Result[unit, string] {
     // 30-45 min build, so `VMLAB_SKIP_UPDATES=1 vmlab template build ...`
     // skips it while iterating on the install/sysprep flow. Published
     // builds must run fully patched (the default).
+    // OneDrive goes first, while the autologon session of the first logon
+    // is still there: its per-user uninstaller runs with the logged-on build
+    // user's token, and autounattend.xml's LogonCount (2) is used up by the
+    // Windows Update reboots, so after patching nobody is logged on
+    // (2026-12-06: "No logged-on build user for the OneDrive uninstaller").
+    remove_onedrive(lab, vm)?
+
     if vmlab::env("VMLAB_SKIP_UPDATES") == "1" {
         lab.log("VMLAB_SKIP_UPDATES=1 — skipping Windows Update (test build only)")
     } else {
         apply_updates(lab, vm)?
     }
     disable_updates(lab, vm)?
-    remove_onedrive(lab, vm)?
     stage_sysprep(lab, vm)?
     shut_down(lab, vm)
 }
