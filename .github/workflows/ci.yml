@@ -13,7 +13,7 @@ env:
   CARGO_TERM_COLOR: always
   CARGO_BUILD_JOBS: 4
   WCL_EDITOR_UI_SKIP: 1
-  VMLAB_REV: 530ea3fdaa00e4a8d30b397eb2cc82cb75f0f53a
+  VMLAB_REV: c1287c1f3350d57bcbcf6f54b55a9b9c7637ec6a
 
 jobs:
   check:
