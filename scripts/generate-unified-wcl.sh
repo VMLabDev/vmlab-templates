@@ -38,6 +38,7 @@ while IFS= read -r file; do
       -e '/^[[:space:]]*import <vmlab\.wcl>[[:space:]]*$/d' \
       -e "s#from = \"\./#from = \"./$dir/#g" \
       -e "s#path = \"\./#path = \"./$dir/#g" \
+      -e "s#m1n1 = \"\./#m1n1 = \"./$dir/#g" \
       -e 's#path = "\.\./iso/#path = "./iso/#g' \
       -e "s#provision \"scripts/#provision \"$dir/scripts/#g" \
       -e "s#first_boot = \"scripts/#first_boot = \"$dir/scripts/#g" \
