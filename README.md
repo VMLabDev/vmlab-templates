@@ -161,6 +161,21 @@ they run under **TCG** (no KVM), so builds are slow.
 you must fill in `url`/`sha256`/`version` in its `vmlab.wcl` first, then build it
 on its own with `just windows-11-arm64-build`. See its README.
 
+### Apple M1 (aarch64)
+
+`fedora-asahi-remix/` builds Fedora Asahi Remix 44 on vmlab's Apple M1
+machine (board `j274`), emulated by vmlab-hv. It needs a vmlab built from
+`next` with vmlab PR #1450. `fetch-deps.sh` builds the boot chain (m1n1,
+the J274 tree and U-Boot) and the disk with vmlab's own `hv/scripts`; no
+Apple file takes part. It is local-only: vmlab refuses to push a `j274`
+template, and the Fedora Remix trademark conditions do not clearly allow
+republishing a modified image. It is not part of `just build-arm64`. Build
+it with `just fedora-asahi-remix-build`. See `fedora-asahi-remix/README.md`.
+
+| Directory | OS | Store ref |
+|---|---|---|
+| `fedora-asahi-remix/` | Fedora Asahi Remix 44 (minimal) | `aarch64/fedora-asahi-remix` |
+
 ## Conventions
 
 - Build credentials: user `vmlab`, password `vmlab` (Windows:
