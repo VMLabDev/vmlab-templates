@@ -293,6 +293,10 @@ fedora-arm64-build: (template-build 'fedora-44-arm64' 'aarch64/fedora-44')
 [group('build-arm64')]
 home-assistant-arm64-build: (template-build 'home-assistant-aarch64' 'aarch64/home-assistant')
 
+# Build the Fedora Asahi Remix template on the Apple M1 machine (board j274, vmlab-hv; fetch-deps.sh builds m1n1 and U-Boot from vmlab's hv scripts). Not in `build-arm64`: local-only (README)
+[group('build-arm64')]
+fedora-asahi-remix-build: (template-build 'fedora-asahi-remix' 'aarch64/fedora-asahi-remix')
+
 # Build the Ubuntu Server 24.04 arm64 template (runs under TCG on x86 hosts)
 [group('build-arm64')]
 ubuntu-arm64-build: (template-build 'ubuntu-arm64' 'aarch64/ubuntu-24.04')

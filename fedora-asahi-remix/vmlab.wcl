@@ -1,0 +1,39 @@
+// Fedora Asahi Remix 44 (minimal) on vmlab's Apple M1 machine (board j274,
+// the Mac mini of 2020), emulated on vmlab-hv. No Apple file takes part: the
+// disk is the published Fedora Asahi Remix package laid out as its installer
+// lays it out, less Apple's steps, and the machine boots m1n1, a device tree
+// of the J274 and U-Boot (all built from their pinned open sources) in place
+// of iBoot. The build writes the vmlab agent into the image's root with
+// guestfish, then boots it, creates the vmlab account and seals.
+//
+// Local-only: no `registry`. vmlab refuses to push a j274 template, and the
+// Fedora Remix trademark conditions do not clearly allow republishing a
+// modified image (README.md). Build it on the host that runs it:
+//
+//   ./fetch-deps.sh             (writes fedora/disk.img and fedora/fedora.macho)
+//   vmlab template build        (run from this directory)
+//
+// The package is pinned by name and sha256 in vmlab's
+// hv/scripts/asahi-fedora.sh (fedora-44-minimal-202612011600.zip).
+
+import <vmlab.wcl>
+
+template "fedora-asahi-remix" {
+  arch    = "aarch64"
+  version = "44.1"
+  board   = "j274"
+  profile = "asahi"
+  // The eight cores of the M1, as the Fedora Asahi acceptance of vmlab runs
+  // it. Clones inherit the count.
+  cpus    = 8
+  m1n1 = "./fedora/fedora.macho"
+
+  source "image" {
+    path = "./fedora/disk.img"
+  }
+
+  // Each clone gets its own login password on first boot (README.md).
+  first_boot = "scripts/firstboot.ws"
+
+  provision "scripts/install.ws" { }
+}
