@@ -26,7 +26,9 @@ What happens (`scripts/install.ws` narrates it in the build log):
    the single **Enterprise Evaluation** image, sets `Administrator` / `vmlab123!`, and on first logon installs
    the virtio guest tools and the vmlab guest agent.
 3. The script waits for the guest agent — that's the "install finished" signal.
-4. It disables Windows Update, uninstalls OneDrive, copies `generalize.ps1` and
+   It uninstalls OneDrive at once, while the first-logon session is still
+   there, then patches the image with Windows Update.
+4. It disables Windows Update, copies `generalize.ps1` and
    `sysprep-unattend.xml` from the UNATTEND ISO into
    `C:\ProgramData\vmlab\sysprep\`, and shuts the VM down. vmlab seals
    this as the **base**, which is installed and patched but not generalized.
