@@ -65,7 +65,7 @@ class ValidationTests(unittest.TestCase):
             'declare `gpu "<name>" { address = ... }` in ~/.config/vmlab/config.wcl, '
             'or use hypervisor = "qemu"'
         )
-        for template in ('template "steamos"', 'template "windows-10" variant "win3d"'):
+        for template in ('template "steamos"', 'template "windows-10" variant "win3d"', 'vm "guest"'):
             with self.subTest(template=template):
                 excused, unexplained = self.validate_output(
                     f"  × {template}: {diagnostic}\n  × unknown field typo\n"
