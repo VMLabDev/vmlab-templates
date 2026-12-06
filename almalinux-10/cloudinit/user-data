@@ -14,6 +14,10 @@ ssh_pwauth: true
 chpasswd:
   expire: false
 runcmd:
+  # Lab images run SELinux permissive: enforcing denies the guest agent
+  # exec'ing most binaries, which breaks vmlab exec/provisioning.
+  - [sh, -c, "setenforce 0 || true"]
+  - sed -i 's/^SELINUX=enforcing/SELINUX=permissive/' /etc/selinux/config
   - |
     set -e
     mkdir -p /media/vmlab
