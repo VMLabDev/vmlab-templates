@@ -52,6 +52,15 @@ jobs:
         if: steps.wcl-cache.outputs.cache-hit != 'true'
         run: bash scripts/docs-wcl.sh --install
 
+      # vmlab validates an x86 lab only on a host where /dev/kvm is usable (since the QEMU backend went). The hosted
+      # runner has KVM, but its device is not open to the runner user: this rule opens it. Nothing here boots a guest.
+      - name: Give the runner access to /dev/kvm
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
       - name: Check catalog, examples and docs without building guests
         run: |
           export XDG_CONFIG_HOME="$RUNNER_TEMP/template-ci/config"
