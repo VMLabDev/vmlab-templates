@@ -58,7 +58,7 @@ MISSING_APPLE_SMC_OSK = (
     "See docs/manual/pages/reference/host-config.wcl (Apple SMC OSK)"
 )
 MISSING_VULKAN_RENDER_NODE = re.compile(
-    r'template "[^"]+"(?: variant "[^"]+")?: '
+    r'(?:template "[^"]+"(?: variant "[^"]+")?|vm "[^"]+"): '
     r'vmlab-hv renders `vulkan` on a host GPU\'s render node, and this host has none — '
     r'declare `gpu "<name>" \{ address = \.\.\. \}` in ~/.config/vmlab/config\.wcl, '
     r'or use hypervisor = "qemu"'
