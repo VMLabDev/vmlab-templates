@@ -3,13 +3,16 @@
 // templates: the account vmlab (wheel, passwordless sudo) with the build
 // password vmlab, which each clone's first boot replaces. It also turns off
 // the image's first-boot setup (initial-setup), which would otherwise wait on
-// the serial console for someone to create an account. The build shuts the
-// VM down and seals it afterwards.
+// the serial console for someone to create an account, and the image's
+// first-boot swap file (asahi-setup-swap-firstboot), which wants 8 GiB and
+// fails on this disk's 5 GiB root, leaving every clone `degraded` (the clone
+// swaps to zram as the image sets up). The build shuts the VM down and seals
+// it afterwards.
 
 use vmlab
 
 fn setup_script() -> string {
-    "set -e; if ! id vmlab >/dev/null 2>&1; then useradd -m -G wheel -s /bin/bash vmlab; fi; echo vmlab:vmlab | chpasswd; umask 077; echo 'vmlab ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/90-vmlab; chmod 0440 /etc/sudoers.d/90-vmlab; restorecon -F /etc/sudoers.d/90-vmlab || true; systemctl disable initial-setup.service || true; rm -f /.unconfigured; sync; cat /etc/fedora-release; uname -r"
+    "set -e; if ! id vmlab >/dev/null 2>&1; then useradd -m -G wheel -s /bin/bash vmlab; fi; echo vmlab:vmlab | chpasswd; umask 077; echo 'vmlab ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/90-vmlab; chmod 0440 /etc/sudoers.d/90-vmlab; restorecon -F /etc/sudoers.d/90-vmlab || true; systemctl disable initial-setup.service || true; systemctl disable asahi-setup-swap-firstboot.service || true; rm -f /.unconfigured; sync; cat /etc/fedora-release; uname -r"
 }
 
 fn provision(lab: Lab) -> Result[unit, string] {
