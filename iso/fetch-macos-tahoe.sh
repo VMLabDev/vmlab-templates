@@ -21,7 +21,8 @@
 # Chunklist verifier vendored from OpenCorePkg Utilities/macrecovery
 # (vit9696), https://github.com/acidanthera/OpenCorePkg — stdlib Python.
 #
-# Needs: curl, openssl, python3, qemu-img. No Mac, no auth, no root.
+# Needs: curl, openssl, python3, qemu-img. No auth, no root.
+# See ../macos-tahoe/README.md for the Intel Mac disclaimer.
 set -euo pipefail
 cd "$(dirname "$0")"
 OUT_DIR="${OUT_DIR:-.}"

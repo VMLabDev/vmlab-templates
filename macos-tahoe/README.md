@@ -3,6 +3,8 @@
 macOS Tahoe 26 for Intel, the final Intel macOS, on vmlab's `macos` profile.
 The template carries the vmlab agent and nothing else.
 
+You must only use this template on an Intel Mac. You are responsible for following Apple's software licence agreement.
+
 - Credentials: `vmlab` / `vmlab`, an administrator. The login window shows on
   every boot; there is no auto-login.
 - The agent runs as root under launchd (`dev.vmlab.agent`). It serves `exec`,
@@ -16,8 +18,8 @@ The template carries the vmlab agent and nothing else.
   keyboard as an ANSI keyboard.
 - Screen 1280x800 (OpenCore's GOP mode on VMware SVGA). There is no 3D: Apple
   ships no virtio GPU driver for x86.
-- Local-only. Apple's licence allows macOS only on Apple hardware, so the
-  definition has no `registry`; build it on the host that runs it.
+- The template is local-only and has no `registry`. Build it on the host
+  that runs it.
 
 ## Requirements
 
