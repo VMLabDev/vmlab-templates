@@ -45,11 +45,13 @@ pre-Vista editions force a key at install — put those in the repo-root `.env`
 
 `fetch-macos-tahoe.sh` downloads the macOS Tahoe 26 recovery image from
 Apple's Internet Recovery service and checks it against Apple's RSA-signed
-chunklist. Tahoe is the final Intel macOS. It needs no Mac and no Apple
-account. A rerun reuses the cached files if they still verify.
+chunklist. Tahoe is the final Intel macOS. The download itself requires
+neither a Mac nor an Apple account. A rerun reuses the cached files if
+they still verify.
 
 `../macos-tahoe/fetch-deps.sh` runs the script with `NO_IMG=1`, and the
-template boots the DMG through OpenCore (see `../macos-tahoe/README.md`).
+template boots the DMG through OpenCore. See the
+[Intel Mac disclaimer](../macos-tahoe/README.md) before using the template.
 Without `NO_IMG=1` the script also converts the DMG to a raw disk image, for
 attaching it to a QEMU VM as a disk by hand.
 

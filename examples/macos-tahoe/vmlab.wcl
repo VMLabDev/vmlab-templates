@@ -1,3 +1,5 @@
+// You must only use this template on an Intel Mac. You are responsible for following Apple's software licence agreement.
+//
 // Smoke-test the macos-tahoe template: boot x86_64/macos-tahoe on a NAT'd
 // segment and watch the console. Build the template first (it is local-only),
 // then from the repo root:

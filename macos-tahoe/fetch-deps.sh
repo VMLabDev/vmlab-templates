@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# See README.md for the Intel Mac disclaimer.
 # Stage what the macos-tahoe build boots from (all gitignored):
 #
 #   bootdisk/   the build's FAT boot disk (vmlab.wcl `disk "boot"`):

@@ -97,6 +97,8 @@ into the answer-file media (and `just` runs it for you).
 
 ### macOS (Intel)
 
+You must only use this template on an Intel Mac. You are responsible for following Apple's software licence agreement.
+
 `macos-tahoe/` builds macOS Tahoe 26, the final Intel macOS, on vmlab's
 `macos` profile. It needs a vmlab with that profile and the macOS agent. The
 build runs on vmlab-hv, and the host needs no `kvm.ignore_msrs` setting.
@@ -105,9 +107,10 @@ image (`iso/fetch-macos-tahoe.sh`) and the pinned OpenCore release. The build
 then installs Tahoe from Apple's servers (about 12 GB, about 50 minutes) and
 puts OpenCore in the disk's own EFI system partition, so a clone boots from its
 one disk. The template carries only the vmlab agent; the login is
-`vmlab` / `vmlab`. Apple's licence allows macOS only on Apple hardware, so the
-template has no registry and is not part of `just build`. Build it with `just
-macos-tahoe-build`. See `macos-tahoe/README.md`.
+`vmlab` / `vmlab`.
+
+The template is local-only, has no `registry` and is not part of `just build`.
+Build it with `just macos-tahoe-build`. See [the template README](macos-tahoe/README.md).
 
 ### Vintage x86 (DOS / Windows 3.x–2000)
 

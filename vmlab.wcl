@@ -582,6 +582,8 @@ template "kali" {
 // SMC, pinned invariant TSC, the vmlab agent on virtio-serial). Tahoe is the
 // final Intel macOS. The template carries the vmlab agent and nothing else.
 //
+// You must only use this template on an Intel Mac. You are responsible for following Apple's software licence agreement.
+//
 //   ./fetch-deps.sh        # one-time: Apple's recovery image (~1 GB) and
 //                          # OpenCore, staged into bootdisk/ and setup/
 //   vmlab template build   # ~50 minutes; downloads ~12 GB from Apple
@@ -593,8 +595,8 @@ template "kali" {
 //
 // The build VM and the clones run on vmlab-hv, which answers the MSRs macOS
 // reads itself, so the host needs no kvm.ignore_msrs setting.
-// macOS's licence allows it only on Apple hardware, so there is no registry:
-// build it on the host that runs it.
+// The template is local-only and has no registry. Build it on the host
+// that runs it.
 
 
 template "macos-tahoe" {
