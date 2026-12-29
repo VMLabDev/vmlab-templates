@@ -20,6 +20,15 @@ fn build(lab: Lab) -> Result[unit, string] {
         Err(e) => lab.log("cloud-init status unavailable, continuing: " + e),
     }
 
+    // Replace cloud-init's build MAC and device name with an Ethernet match.
+    let config = "[Match]\nType=ether\n\n[Network]\nDHCP=yes\n\n[DHCPv4]\nClientIdentifier=mac\n"
+    let net = vm.exec("/bin/sh", ["-ec",
+        "cd /etc/systemd/network; rm 10-cloud-init-*.network; printf '%s' \"$1\" > 10-vmlab.network",
+        "sh", config])?
+    if net.exit_code != 0 {
+        return Err("configuring clone DHCP: " + net.stderr)
+    }
+
     lab.log("provisioned; the build will seal once the VM powers off")
     Ok(())
 }
