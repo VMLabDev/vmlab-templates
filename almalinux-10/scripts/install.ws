@@ -20,6 +20,14 @@ fn build(lab: Lab) -> Result[unit, string] {
         Err(e) => lab.log("cloud-init status unavailable, continuing: " + e),
     }
 
+    // Replace the MAC-bound build profile. Multi-connect allows the same
+    // DHCP profile to activate on every Ethernet NIC simultaneously.
+    let net = vm.exec("/bin/sh", ["-ec",
+        "nmcli connection add type ethernet ifname '*' con-name vmlab-dhcp connection.multi-connect 3 ipv4.method auto ipv6.method auto; rm /etc/NetworkManager/system-connections/cloud-init-*.nmconnection"])?
+    if net.exit_code != 0 {
+        return Err("configuring clone DHCP: " + net.stderr)
+    }
+
     lab.log("provisioned; the build will seal once the VM powers off")
     Ok(())
 }

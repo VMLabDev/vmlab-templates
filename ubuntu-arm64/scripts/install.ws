@@ -16,6 +16,16 @@ fn provision(lab: Lab) -> Result[unit, string] {
 
     let r = vm.exec_timeout("cloud-init", ["status", "--wait"], 1800)?
     lab.log("cloud-init finished: " + r.stdout)
+
+    // Cloud-init matched the build NIC by MAC. Clones have new MACs and
+    // may have multiple Ethernet interfaces (eth* or predictable en* names).
+    let config = "network:\n  version: 2\n  ethernets:\n    ethernet:\n      match:\n        name: 'e*'\n      dhcp4: true\n      dhcp6: true\n      dhcp-identifier: mac\n      optional: true\n"
+    let net = vm.exec("/bin/sh", ["-ec",
+        "umask 077; printf '%s' \"$1\" > /etc/netplan/50-cloud-init.yaml; netplan generate",
+        "sh", config])?
+    if net.exit_code != 0 {
+        return Err("configuring clone DHCP: " + net.stderr)
+    }
     Ok(())
 }
 

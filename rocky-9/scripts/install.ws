@@ -30,7 +30,17 @@ fn provision(lab: Lab) -> Result[unit, string] {
     wait_exec_usable(lab, vm)?
     lab.log("guest-exec works")
 
-    wait_cloud_init_done(lab, vm)
+    wait_cloud_init_done(lab, vm)?
+
+    // Replace the MAC-bound build profile. Multi-connect allows the same
+    // DHCP profile to activate on every Ethernet NIC simultaneously.
+    let net = vm.exec("/bin/sh", ["-ec",
+        "nmcli connection add type ethernet ifname '*' con-name vmlab-dhcp connection.multi-connect 3 ipv4.method auto ipv6.method auto; rm /etc/sysconfig/network-scripts/ifcfg-eth0"])?
+    if net.exit_code != 0 {
+        return Err("configuring clone DHCP: " + net.stderr)
+    }
+
+    Ok(())
 }
 
 // The cloud-init CLI is not reliably runnable through the agent on
