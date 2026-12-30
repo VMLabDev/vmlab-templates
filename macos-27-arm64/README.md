@@ -236,9 +236,9 @@ a minute. The guest is slow for the first 10 to 20 minutes after the login.
 
 ```sh
 cd ~/vmlab-templates/examples/macos-27-arm64
-vmlab down                               # shut the VM down, keep its disk
-vmlab destroy                            # remove the VM
-vmlab template rm aarch64/macos-27       # remove the template
+vmlab down                                    # shut the VM down, keep its disk
+vmlab destroy                                 # remove the VM
+vmlab template rm aarch64/macos-27@27.3.1.0   # remove the template
 ```
 
 ## Known limits
