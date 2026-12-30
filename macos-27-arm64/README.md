@@ -29,7 +29,7 @@ You must only use this template on Apple hardware. You are responsible for follo
 | A Mac | with an internet connection and 27 GB free, for step 3 only |
 | The value `dcp_interface` | **Without it macOS 27.3.1 has no display, and this build cannot finish.** The script of step 3 does not write it, and vmlab does not supply it. See [Host configuration](https://vmlab.io/manual/ref_host) |
 
-Time: the download on the Mac, then BUILDTIME for the build and about 5 minutes
+Time: the download on the Mac, then 1 to 2 hours for the build and about 5 minutes
 from `vmlab up` to the desktop.
 
 ## From nothing to a desktop
@@ -184,11 +184,12 @@ vmlab template build
 `just macos-27-arm64-build` from the root of the repository does the same, and
 skips the build when the template is there already.
 
-This takes BUILDTIME and up to 60 GB of disk space. The build checks the image
+This takes 1 to 2 hours and up to 60 GB of disk space. The build checks the image
 and the keys, makes the disk, boots macOS two times without a network, makes
 the user, answers the pages of the setup and logs the user in once. For long
 stretches the log only counts processes. A boot that panics or stops is tried
-again by itself, three times at most. It worked when the last line begins with:
+again by itself, three times at most. Such a boot can wait up to 50 minutes
+before the next try, so let the build run. It worked when the last line begins with:
 
 ```
 installed aarch64/macos-27@27.3.1.0
@@ -205,8 +206,9 @@ cd ~/vmlab-templates/examples/macos-27-arm64
 vmlab up
 ```
 
-It worked when the command ends without an error, UPTIME after the start. The
-restore image is not needed any more after the build.
+It worked when the last line is `lab "macos-27-arm64" is up`. That takes a few
+seconds, and macOS then goes on starting: the login window comes 1 to 4 minutes
+later. The restore image is not needed any more after the build.
 
 ### 8. Log in
 
@@ -216,8 +218,9 @@ With a viewer on the screen of the VM:
 vmlab console guest
 ```
 
-The login window has a field for the password. The letters that you type are
-not drawn, but they arrive. Type `vmlab123!` and press Enter.
+The login window shows the name `vmlab` and a field for the password. Type
+`vmlab123!` and press Enter, also when nothing shows in the field while you
+type.
 
 Without a viewer, wait until the login window is there, and send the keys:
 
@@ -256,8 +259,9 @@ vmlab template rm aarch64/macos-27@27.3.1.0   # remove the template
   internet. Downloads and installations of updates are off.
 - The password cannot be changed in the guest, and FileVault, encrypted volumes
   and the protected items of the keychain do not work.
-- At the login window the wallpaper, the name and picture of the user and the
-  typed letters are not drawn.
+- Some icons of the Dock can be blank after the first login.
+- macOS starts a moving screen saver after 20 minutes without input, which keeps
+  the CPUs busy.
 - There is no sound unless the VM sets `audio = true`, and it can have breaks.
 - Online snapshots are refused. Offline snapshots work.
 - Some starts end in a panic of the guest in the first minutes. Start the VM
