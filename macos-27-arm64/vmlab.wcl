@@ -1,0 +1,41 @@
+// macOS 27.3.1 on vmlab's Apple M1 machine (board j274, the Mac mini of
+// 2020), on the `macos-m1` profile, emulated by vmlab-hv on an x86_64 Linux
+// host. The build starts from the restore image that you supply, and vmlab
+// makes the disk, the user and the first login by itself. README.md has the
+// steps.
+//
+// You must only use this template on Apple hardware. You are responsible for following Apple's software licence agreement.
+//
+//   vmlab template build        (run from this directory)
+//
+// The build makes no request to Apple. The keys of the encrypted images and
+// the value for the display come from the host configuration, never from this
+// file.
+
+import <vmlab.wcl>
+
+// Local only: there is no `registry`, and there must be none. The built
+// template carries the mark `apple-derived`, and vmlab refuses to push or
+// export it. Build it on the host that runs it.
+template "macos-27" {
+  arch    = "aarch64"
+  version = "27.3.1"
+  board   = "j274"
+  profile = "macos-m1"
+
+  // You put this file there (README.md, step 4). Git ignores it.
+  source "image" {
+    path = "../iso/macos-27.3.1-restore.ipsw"
+  }
+
+  // The build logs the user in at the screen, which needs a GPU of the host.
+  // Clones do not inherit this block: each VM declares its own.
+  gpu { mode = "agx" }
+
+  // The administrator that the build makes. This password is public: change
+  // it here before the build when other people can reach the VM.
+  login "vmlab" {
+    user     = "vmlab"
+    password = "vmlab123!"
+  }
+}

@@ -29,7 +29,7 @@ class ValidationTests(unittest.TestCase):
 
     def test_wrapped_missing_smc_key_is_explained(self):
         output = (
-            "  × apple_smc = true requires host.apple_smc_osk in\n"
+            "  × apple_smc = true requires host.apple.smc_osk in\n"
             "  │ ~/.config/vmlab/\n"
             "  │ config.wcl; obtain it from your own Apple hardware.\n"
             "  │ See docs/manual/pages/reference/host-config.wcl (Apple SMC OSK)\n"
@@ -47,7 +47,7 @@ class ValidationTests(unittest.TestCase):
 
     def test_other_smc_errors_fail(self):
         for message in (
-            "host.apple_smc_osk must be exactly 64 printable ASCII characters",
+            "host.apple.smc_osk must be exactly 64 printable ASCII characters",
             validator.MISSING_APPLE_SMC_OSK + " unexpected suffix",
         ):
             with self.subTest(message=message):
@@ -71,6 +71,21 @@ class ValidationTests(unittest.TestCase):
                     f"  × {template}: {diagnostic}\n  × unknown field typo\n"
                 )
                 self.assertEqual(excused, [f"{template} (no host Vulkan render node; skipped)"])
+                self.assertEqual(unexplained, ["unknown field typo"])
+
+    def test_missing_render_node_of_the_m1_is_explained(self):
+        diagnostic = (
+            "the Apple M1's GPU (`agx`) renders through Vulkan on a host GPU, and this host "
+            "has no render node: it needs a GPU with a Vulkan driver"
+        )
+        for owner in ('template "macos-27"', 'vm "guest"'):
+            with self.subTest(owner=owner):
+                excused, unexplained = self.validate_output(
+                    f"  × {owner}: {diagnostic}\n  × unknown field typo\n"
+                )
+                self.assertEqual(
+                    excused, [f"{owner} (no host render node for the M1's GPU; skipped)"]
+                )
                 self.assertEqual(unexplained, ["unknown field typo"])
 
     def test_success_needs_no_skip(self):
