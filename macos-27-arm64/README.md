@@ -195,8 +195,8 @@ before the next try, so let the build run. It worked when the last line begins w
 installed aarch64/macos-27@27.3.1.0
 ```
 
-Check it with `vmlab template list`, which then names `aarch64/macos-27`. To stop
-a build, run `vmlab template stop macos-27`. A build that fails or is stopped leaves nothing
+Check it with `vmlab template list`: it has a line with `aarch64`, `macos-27` and
+`27.3.1.0`. To stop a build, run `vmlab template stop macos-27`. A build that fails or is stopped leaves nothing
 in the template store.
 
 ### 7. Start the example lab
