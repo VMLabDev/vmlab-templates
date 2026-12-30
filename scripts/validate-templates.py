@@ -53,7 +53,7 @@ MISSING_LAYERED = re.compile(
     r"^layered build source (\S+) not in the template store$"
 )
 MISSING_APPLE_SMC_OSK = (
-    "apple_smc = true requires host.apple_smc_osk in "
+    "apple_smc = true requires host.apple.smc_osk in "
     "~/.config/vmlab/config.wcl; obtain it from your own Apple hardware. "
     "See docs/manual/pages/reference/host-config.wcl (Apple SMC OSK)"
 )
@@ -62,6 +62,11 @@ MISSING_VULKAN_RENDER_NODE = re.compile(
     r'vmlab-hv renders `vulkan` on a host GPU\'s render node, and this host has none — '
     r'declare `gpu "<name>" \{ address = \.\.\. \}` in ~/.config/vmlab/config\.wcl, '
     r'or use hypervisor = "qemu"'
+)
+MISSING_AGX_RENDER_NODE = re.compile(
+    r'(?:template "[^"]+"|vm "[^"]+"): '
+    r"the Apple M1's GPU \(`agx`\) renders through Vulkan on a host GPU, and "
+    r"this host has no render node: it needs a GPU with a Vulkan driver"
 )
 
 # The unified vmlab.wcl is generated with one `template "<name>" {` per
@@ -136,6 +141,9 @@ def excuse(directory, messages, refs):
         if MISSING_VULKAN_RENDER_NODE.fullmatch(message):
             template, _, _ = message.partition(": vmlab-hv renders")
             return f"{template} (no host Vulkan render node; skipped)"
+        if MISSING_AGX_RENDER_NODE.fullmatch(message):
+            owner, _, _ = message.partition(": the Apple M1's GPU")
+            return f"{owner} (no host render node for the M1's GPU; skipped)"
         match = MISSING_TEMPLATE.match(message)
         if match:
             return f"template {match.group(1)} (not in this store)"
