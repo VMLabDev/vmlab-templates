@@ -41,12 +41,12 @@ says otherwise.
 
 ```sh
 vmlab --version
-vmlab-hv --version
+command -v vmlab-hv
 git clone https://github.com/VMLabDev/vmlab-templates.git ~/vmlab-templates
 ```
 
-It worked when both versions are newer than 0.52.0-alpha and the folder
-`~/vmlab-templates/macos-27-arm64` is there. The
+It worked when the version is newer than 0.52.0-alpha, `vmlab-hv` has a path,
+and the folder `~/vmlab-templates/macos-27-arm64` is there. The
 [vmlab README](https://github.com/VMLabDev/vmlab#install) has the install
 commands for `vmlab`, its guest files and the `vmlab-hv` bundle.
 
@@ -62,7 +62,7 @@ cargo build --release --locked -p vmlab-hv --bin vmlab-hv
 install -Dm755 -t ~/.local/bin target/release/vmlab target/release/vmlab-hv
 ```
 
-A source build says `0.1.0` as its version.
+`vmlab --version` of a source build says `0.1.0`.
 
 ### 2. Check the host
 
