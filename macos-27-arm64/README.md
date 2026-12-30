@@ -129,10 +129,10 @@ rm vmlab-image-keys-27.3.1.wcl
 Then on the Linux host:
 
 ```sh
-ls -l ~/vmlab-templates/iso/macos-27.3.1-restore.ipsw ~/vmlab-image-keys-27.3.1.wcl
+ls -lh ~/vmlab-templates/iso/macos-27.3.1-restore.ipsw ~/vmlab-image-keys-27.3.1.wcl
 ```
 
-It worked when both files are listed and the image has 25731481818 bytes. A
+It worked when both files are listed and the image has 24G. A
 restore image that lies elsewhere can be a link:
 `ln -s /path/to/restore.ipsw ~/vmlab-templates/iso/macos-27.3.1-restore.ipsw`.
 
