@@ -51,8 +51,10 @@ and the folder `~/vmlab-templates/macos-27-arm64` is there. The
 commands for `vmlab`, its guest files and the `vmlab-hv` bundle.
 
 While v0.52.0-alpha is the newest release, install that one for its guest
-files, and then build the two programs from source (about 5 minutes, with the
-Rust toolchain from [rustup](https://rustup.rs)):
+files, and then build the two programs from source. That takes about 5 minutes
+and needs the Rust toolchain from [rustup](https://rustup.rs) and the libraries
+that the [vmlab-hv README](https://github.com/VMLabDev/vmlab/blob/main/hv/README.md)
+lists:
 
 ```sh
 git clone https://github.com/VMLabDev/vmlab.git ~/vmlab
