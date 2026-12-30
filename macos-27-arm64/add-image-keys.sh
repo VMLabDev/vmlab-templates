@@ -31,6 +31,16 @@ if ! grep -qvxFf "$config" "$lines"; then
   exit 0
 fi
 
+# The same release and image twice is an error of the host configuration.
+labels='image_key[[:space:]]+"[^"]+"[[:space:]]+"[^"]+"'
+names() { grep -Eo "^[[:space:]]*$labels" "$1" | tr -s '[:blank:]' ' ' | sed 's/^ //' | sort -u; }
+if both=$(comm -12 <(names "$config") <(names "$lines")) && [ -n "$both" ]; then
+  echo "add-image-keys: $config has another line for:" >&2
+  echo "$both" >&2
+  echo "Remove these lines from it and run the script again. Nothing was changed." >&2
+  exit 1
+fi
+
 # The keys go behind the line that opens `apple {`, else into a new apple block
 # behind the line that opens `host {`, else into a new host block at the end.
 if grep -Eq '^[[:space:]]*apple[[:space:]]*\{[[:space:]]*$' "$config"; then

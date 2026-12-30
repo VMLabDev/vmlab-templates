@@ -181,8 +181,8 @@ cd ~/vmlab-templates/macos-27-arm64
 vmlab template build
 ```
 
-`just macos-27-arm64-build` from the root of the repository does the same, and
-skips the build when the template is there already.
+`just macos-27-arm64-build` from the root of the repository does the same. Each
+run builds again, also when the template is there already.
 
 This takes 1 to 2 hours and up to 60 GB of disk space. The build checks the image
 and the keys, makes the disk, boots macOS two times without a network, makes
@@ -195,8 +195,8 @@ before the next try, so let the build run. It worked when the last line begins w
 installed aarch64/macos-27@27.3.1.0
 ```
 
-Check it with `vmlab template exists aarch64/macos-27`. To stop a build, run
-`vmlab template stop macos-27`. A build that fails or is stopped leaves nothing
+Check it with `vmlab template list`, which then names `aarch64/macos-27`. To stop
+a build, run `vmlab template stop macos-27`. A build that fails or is stopped leaves nothing
 in the template store.
 
 ### 7. Start the example lab
