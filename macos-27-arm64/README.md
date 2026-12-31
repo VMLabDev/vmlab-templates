@@ -24,17 +24,17 @@ You must only use this template on Apple hardware. You are responsible for follo
 | Host GPU | Vulkan 1.3, and the driver must take the memory of the VM (step 2 checks both) |
 | Memory | 20 GiB available |
 | Disk | 26 GB for the restore image and 60 GB for the build. The finished template takes about 20 GB |
-| Programs | `git`, `curl`, `tesseract` with its English data, `vulkaninfo`, and [`just`](https://github.com/casey/just) and `jq` if you want the recipes |
+| Programs | `git`, `curl`, `tesseract` with its English data, `vulkaninfo`, and [`just`](https://github.com/casey/just) and `jq` if you want the recipes. A VNC viewer such as `remote-viewer` (package `virt-viewer`) if you want to see the screen of the VM: step 7 also has a way without one |
 | vmlab | v0.53.0-alpha or newer, with `vmlab-hv` from the same version |
 | A Mac | with an internet connection and 27 GB free, for step 3 only |
 
 Time: the download on the Mac, then 1 to 2 hours for the build and about 5 minutes
-from `vmlab up` to the desktop.
+from `vmlab up` to the desktop, or up to 12 minutes on a busy host.
 
 ## From nothing to a desktop
 
-No command below asks a question. Run them on the Linux host unless the step
-says otherwise.
+No command below asks a question, except `sudo` and `scp` when they need a
+password. Run them on the Linux host unless the step says otherwise.
 
 ### 1. Get vmlab and this repository
 
@@ -95,9 +95,27 @@ echo 8192 | sudo tee /sys/module/udmabuf/parameters/size_limit_mb
 echo 'w /sys/module/udmabuf/parameters/size_limit_mb - - - - 8192' | sudo tee /etc/tmpfiles.d/udmabuf.conf
 ```
 
-With more than one GPU, vmlab takes the one that the host configuration marks as
-default. [Host configuration](https://vmlab.io/manual/guide_host) says how, and
-names the GPUs that macOS was shown to work on.
+With one GPU, go on with step 3. With more than one, tell vmlab which one to use,
+else it warns and takes the first one of the host. Find its address:
+
+```sh
+lspci -D | grep -Ei 'vga|3d|display'
+```
+
+Then put this block into `~/.config/vmlab/config.wcl`, with your address. Make
+the folder and the file when they are not there. When the file has the `import`
+line already, add only the `gpu` line:
+
+```wcl
+import <vmlab-host.wcl>
+
+gpu "main" { address = "0000:01:00.0" default = true }
+```
+
+Step 4 keeps this block. The page
+[Host configuration](https://vmlab.io/manual/guide_host) has more on it. This
+template was built and logged in on an NVIDIA GeForce RTX 5090. The page names
+the GPUs that macOS 13.5 was shown to work on.
 
 ### 3. On the Mac: get the restore image, the keys and the values
 
@@ -136,8 +154,11 @@ says what the script does and what Apple sees.
 
 ### 4. On the Linux host: put the file into the host configuration
 
+A restore image that is on the host already need not be copied. Make a link to it:
+`ln -s /path/to/restore.ipsw ~/vmlab-templates/iso/macos-27.3.1-restore.ipsw`.
+
 ```sh
-ls -lh ~/vmlab-templates/iso/macos-27.3.1-restore.ipsw
+ls -lhL ~/vmlab-templates/iso/macos-27.3.1-restore.ipsw
 ~/vmlab-templates/macos-27-arm64/add-image-keys.sh ~/vmlab-image-keys-27.3.1.wcl &&
   rm ~/vmlab-image-keys-27.3.1.wcl
 ```
@@ -171,8 +192,7 @@ host {
 }
 ```
 
-Keep this file private. A restore image that lies elsewhere can be a link:
-`ln -s /path/to/restore.ipsw ~/vmlab-templates/iso/macos-27.3.1-restore.ipsw`.
+Keep this file private.
 
 ### 5. Build the template
 
@@ -231,12 +251,25 @@ sleep 120
 for key in v m l a b 1 2 3 shift-1 enter; do vmlab vm sendkeys guest "$key"; done
 sleep 30
 vmlab exec guest -- stat -f %Su /dev/console
-vmlab vm screenshot guest desktop.png
+vmlab vm screenshot guest ~/desktop.png
 ```
 
+The first line waits for the login window. It is normal that it prints `has not
+answered yet` some times before a number ends it. When it still waits after 10
+minutes, stop it with Ctrl+C, run `vmlab vm restart guest` and start again with
+the first line.
+
 It worked when `stat` says `vmlab` and not `root`. While it says `root`, wait a
-minute and send the keys again. The desktop with the Dock follows within about
-a minute. The guest is slow for the first 10 to 20 minutes after the login.
+minute and send the keys again.
+
+The desktop comes later than the login: after about 2 minutes, or up to 8 minutes
+on a busy host. Until then the screen still shows the login window, or a black
+background with the Dock. Do not type the password again when `stat` says
+`vmlab`. Take the picture again later when `~/desktop.png` has no desktop yet.
+
+A window can say that a program such as `logd` experienced a problem. Click
+`Don't Send`. macOS goes on working. The guest is slow for the first 10 to 20
+minutes after the login.
 
 ### Stop and remove
 
@@ -266,4 +299,4 @@ vmlab template rm aarch64/macos-27@27.3.1.0   # remove the template
 - There is no sound unless the VM sets `audio = true`, and it can have breaks.
 - Online snapshots are refused. Offline snapshots work.
 - Some starts end in a panic of the guest in the first minutes. Start the VM
-  again.
+  again with `vmlab vm restart guest`.
