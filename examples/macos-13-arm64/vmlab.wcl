@@ -1,0 +1,35 @@
+// Smoke-test the macos-13-arm64 template: boot aarch64/macos-13 on vmlab's
+// Apple M1 machine and log in. Build the template first (it is local only, see
+// macos-13-arm64/README.md), then from the repo root:
+//
+//   just macos-13-arm64-example-up       # bring it up and open the console
+//   just macos-13-arm64-example-destroy  # tear it down
+//
+// The 8 CPUs and 8 GiB are inherited from the template. The login is
+// vmlab / vmlab123!.
+
+import <vmlab.wcl>
+
+lab "macos-13-arm64" {
+
+  // A closed network: no `nat`, so the guest reaches the lab and nothing
+  // outside it. A segment still passes DNS questions on to the host's
+  // resolver. The sinkholes answer them here instead, so no name that macOS
+  // asks for by itself leaves the host.
+  segment "lan" {
+    subnet = "10.99.0.0/24"
+    sinkhole { pattern = "*.com" }
+    sinkhole { pattern = "*.net" }
+    sinkhole { pattern = "*.cn" }
+    sinkhole { pattern = "*.apple" }
+  }
+
+  vm "guest" {
+    template = "aarch64/macos-13"
+    arch     = "aarch64"
+    board    = "j274"
+    // The login window and the desktop need it. Clones inherit no `gpu`.
+    gpu { mode = "agx" }
+    nic { segment = "lan" }
+  }
+}

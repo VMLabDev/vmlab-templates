@@ -303,6 +303,10 @@ fedora-asahi-remix-build: (template-build 'fedora-asahi-remix' 'aarch64/fedora-a
 [group('build-arm64')]
 macos-27-arm64-build: (template-build 'macos-27-arm64' 'aarch64/macos-27')
 
+# Build the local-only macOS 13.5 template on the Apple M1 machine, from your own restore image. Not in `build-arm64`. See macos-13-arm64/README.md for the steps and the Apple hardware disclaimer.
+[group('build-arm64')]
+macos-13-arm64-build: (template-build 'macos-13-arm64' 'aarch64/macos-13')
+
 # Build the Ubuntu Server 24.04 arm64 template (runs under TCG on x86 hosts)
 [group('build-arm64')]
 ubuntu-arm64-build: (template-build 'ubuntu-arm64' 'aarch64/ubuntu-24.04')
@@ -591,6 +595,13 @@ macos-27-arm64-example-up: (example-up 'macos-27-arm64')
 # Destroy the macos-27-arm64 example
 [group('example')]
 macos-27-arm64-example-destroy: (example-destroy 'macos-27-arm64')
+
+# Boot the macos-13-arm64 example (up + console)
+[group('example')]
+macos-13-arm64-example-up: (example-up 'macos-13-arm64')
+# Destroy the macos-13-arm64 example
+[group('example')]
+macos-13-arm64-example-destroy: (example-destroy 'macos-13-arm64')
 
 # Boot the steamos example (up + console)
 [group('example')]
