@@ -25,7 +25,7 @@ You must only use this template on Apple hardware. You are responsible for follo
 | Host | x86_64 Linux |
 | Host GPU | Vulkan 1.3, and the driver must take the memory of the VM (step 2 checks both) |
 | Memory | 20 GiB available |
-| Disk | 13 GB for the restore image and 60 GB for the build. The finished template takes about 20 GB |
+| Disk | 13 GB for the restore image and 60 GB for the build, which took 37 GB at its peak in a measured run. The finished template takes about 18 GB |
 | Programs | `git`, `curl`, `vulkaninfo`, and [`just`](https://github.com/casey/just) if you want the recipes |
 | vmlab | v0.53.0-alpha or newer, with `vmlab-hv` from the same version |
 | A Mac | any model, with an internet connection and 14 GB free, for steps 3 and 4 only |
@@ -200,13 +200,15 @@ vmlab template build
 `just macos-13-arm64-build` from the root of the repository starts the same
 build.
 
-This takes about 30 to 45 minutes and up to 60 GB of disk space. The build checks the
-image, makes the disk, and boots macOS three times without a network: to make
-the user, to log the user in once, and to turn updates and analytics off. For
-long stretches the log only counts processes. A boot that panics or stops is
-tried again by itself, three times at most. Such a boot can wait up to 50
-minutes before the next try, so let the build run. It worked when the last line
-begins with:
+This takes about 30 to 45 minutes. A run on a 16-core desktop CPU, without
+`pmp_clpc_name` and with no boot tried again, took 33 minutes. The build checks
+the image, makes the disk (8 minutes in that run), and boots macOS three times
+without a network: to make the user (7 minutes), to log the user in once (13
+minutes), and to turn updates and analytics off (2 minutes). Then it writes the
+template (2 minutes). For long stretches the log only counts processes. A boot
+that panics or stops is tried again by itself: each boot gets three tries. Such
+a boot can wait up to 50 minutes before the next try, so let the build run. It
+worked when the last line begins with:
 
 ```
 installed aarch64/macos-13@13.5.0
