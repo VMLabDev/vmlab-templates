@@ -634,8 +634,8 @@ template "macos-13" {
 //   vmlab template build        (run from this directory)
 //
 // The build makes no request to Apple. The keys of the encrypted images and
-// the value for the display come from the host configuration, never from this
-// file.
+// the two values that macOS needs come from the host configuration, never from
+// this file.
 
 
 // Local only: there is no `registry`, and there must be none. The built
@@ -647,7 +647,7 @@ template "macos-27" {
   board   = "j274"
   profile = "macos-m1"
 
-  // You put this file there (README.md, step 4). Git ignores it.
+  // You put this file there (README.md, step 3). Git ignores it.
   source "image" {
     path = "./iso/macos-27.3.1-restore.ipsw"
   }

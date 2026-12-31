@@ -13,21 +13,20 @@ You must only use this template on Apple hardware. You are responsible for follo
   `apple-derived` and refuses to push or export it. Build it on the host that
   runs it.
 - **You supply** the restore image of macOS 27.3.1, the keys of its encrypted
-  images, and a value for the display. This repository has none of them, and
-  the build makes no request to Apple.
+  images and two values, all of which one script gets on a Mac (step 3). This
+  repository has none of them, and the build makes no request to Apple.
 
 ## What you need
 
 | | |
 |---|---|
-| Host | x86_64 Linux |
+| Host | x86_64 Linux with glibc 2.39 or newer, such as Ubuntu 24.04 |
 | Host GPU | Vulkan 1.3, and the driver must take the memory of the VM (step 2 checks both) |
 | Memory | 20 GiB available |
 | Disk | 26 GB for the restore image and 60 GB for the build. The finished template takes about 20 GB |
-| Programs | `git`, `tesseract` with its English data, `vulkaninfo`, and [`just`](https://github.com/casey/just) if you want the recipes |
-| vmlab | newer than v0.52.0-alpha, with `vmlab-hv` from the same version |
+| Programs | `git`, `curl`, `tesseract` with its English data, `vulkaninfo`, and [`just`](https://github.com/casey/just) and `jq` if you want the recipes |
+| vmlab | v0.53.0-alpha or newer, with `vmlab-hv` from the same version |
 | A Mac | with an internet connection and 27 GB free, for step 3 only |
-| The value `dcp_interface` | **Without it macOS 27.3.1 has no display, and this build cannot finish.** The script of step 3 does not write it, and vmlab does not supply it. See [Host configuration](https://vmlab.io/manual/ref_host) |
 
 Time: the download on the Mac, then 1 to 2 hours for the build and about 5 minutes
 from `vmlab up` to the desktop.
@@ -40,31 +39,35 @@ says otherwise.
 ### 1. Get vmlab and this repository
 
 ```sh
-vmlab --version
-command -v vmlab-hv
+VERSION=0.53.0-alpha
+ASSET="vmlab-hv-$VERSION-linux-x86_64.tar.gz"
+curl -fsSL https://vmlab.io/install.sh | sh -s -- --version "$VERSION" --insecure-skip-signature --no-fastpath
+cd "$(mktemp -d)"
+curl -fsSL https://vmlab.io/install.sh | sh -s -- --version "$VERSION" --insecure-skip-signature --fetch "$ASSET"
+mkdir -p ~/.local/opt
+tar -xzf "$ASSET" -C ~/.local/opt
+export PATH="$HOME/.local/bin:$HOME/.local/opt/vmlab-hv-$VERSION-linux-x86_64/bin:$PATH"
 git clone https://github.com/VMLabDev/vmlab-templates.git ~/vmlab-templates
 ```
 
-It worked when the version is newer than 0.52.0-alpha, `vmlab-hv` has a path,
-and the folder `~/vmlab-templates/macos-27-arm64` is there. The
-[vmlab README](https://github.com/VMLabDev/vmlab#install) has the install
-commands for `vmlab`, its guest files and the `vmlab-hv` bundle.
+v0.53.0-alpha has no signature, so the installer refuses it without
+`--insecure-skip-signature`. It still checks each file against the `SHA256SUMS`
+of the release, but nothing proves who made that list. For a release with a
+signature, leave the option out and put `cosign` v2.6.1 on your `PATH`.
+`--no-fastpath` leaves out an optional network helper that asks for `sudo`.
 
-While v0.52.0-alpha is the newest release, install that one for its guest
-files, and then build the two programs from source. That takes about 5 minutes
-and needs the Rust toolchain from [rustup](https://rustup.rs) and the libraries
-that the [vmlab-hv README](https://github.com/VMLabDev/vmlab/blob/main/hv/README.md)
-lists:
+The `export` line holds for this terminal only. Add it to the startup file of
+your shell, with the version in place of `$VERSION`. The manual page
+[Install](https://vmlab.io/manual/gs_install) has more on each step.
 
 ```sh
-git clone https://github.com/VMLabDev/vmlab.git ~/vmlab
-cd ~/vmlab
-cargo build --release --locked -p vmlab --bin vmlab
-cargo build --release --locked -p vmlab-hv --bin vmlab-hv
-install -Dm755 -t ~/.local/bin target/release/vmlab target/release/vmlab-hv
+vmlab --version
+command -v vmlab-hv
+ls -d ~/vmlab-templates/macos-27-arm64
 ```
 
-`vmlab --version` of a source build says `0.1.0`.
+It worked when the version is 0.53.0-alpha or newer, `vmlab-hv` has a path, and
+the folder is listed.
 
 ### 2. Check the host
 
@@ -96,7 +99,7 @@ With more than one GPU, vmlab takes the one that the host configuration marks as
 default. [Host configuration](https://vmlab.io/manual/guide_host) says how, and
 names the GPUs that macOS was shown to work on.
 
-### 3. On the Mac: get the restore image and the keys
+### 3. On the Mac: get the restore image, the keys and the values
 
 ```sh
 curl -fLO https://raw.githubusercontent.com/VMLabDev/vmlab/main/scripts/macos-image-keys.pl
@@ -104,85 +107,83 @@ perl macos-image-keys.pl 27.3.1
 ```
 
 The script downloads 25.7 GB from Apple and checks the file. If the download
-stops, run it again: it goes on where it stopped. It worked when it says
-`Wrote the keys of "system" and "os-cryptex"`, and these two files are in the
-folder:
+stops, run it again: it goes on where it stopped. It worked when it ends without
+an error or a warning, and its line that begins with `Wrote` names all four:
+`pmp_clpc_name`, `dcp_interface`, `the key of "system"` and
+`the key of "os-cryptex"`. These two files are then in the folder:
 
 - `macos-27.3.1-restore.ipsw`
 - `vmlab-image-keys-27.3.1.wcl`
 
-The manual page [macOS image keys](https://vmlab.io/manual/guide_macos_image_keys)
-says what the script does and what Apple sees.
+If the script warned about `pmp_clpc_name`, move `vmlab-image-keys-27.3.1.wcl`
+away and run the script again, else macOS uses four of its eight CPUs. Do the
+same after an error about `dcp_interface`: without it macOS 27.3.1 has no
+display, and vmlab refuses the build. The script never overwrites that file,
+and it does not download the image again.
 
-### 4. On the Mac: copy the two files to the Linux host
-
-Put the name of your Linux host in the first line. `scp` needs a login with an
-SSH key, or it asks for the password.
+Now copy both files to the Linux host. Put the name of your host in the first
+line. `scp` needs a login with an SSH key, or it asks for the password.
 
 ```sh
 HOST=user@linux-host
-scp macos-27.3.1-restore.ipsw "$HOST":vmlab-templates/iso/
-scp vmlab-image-keys-27.3.1.wcl "$HOST":
-rm vmlab-image-keys-27.3.1.wcl
+scp macos-27.3.1-restore.ipsw "$HOST":vmlab-templates/iso/ &&
+  scp vmlab-image-keys-27.3.1.wcl "$HOST": &&
+  rm vmlab-image-keys-27.3.1.wcl
 ```
 
-Then on the Linux host:
+The manual page [macOS image keys](https://vmlab.io/manual/guide_macos_image_keys)
+says what the script does and what Apple sees.
+
+### 4. On the Linux host: put the file into the host configuration
 
 ```sh
-ls -lh ~/vmlab-templates/iso/macos-27.3.1-restore.ipsw ~/vmlab-image-keys-27.3.1.wcl
+ls -lh ~/vmlab-templates/iso/macos-27.3.1-restore.ipsw
+~/vmlab-templates/macos-27-arm64/add-image-keys.sh ~/vmlab-image-keys-27.3.1.wcl &&
+  rm ~/vmlab-image-keys-27.3.1.wcl
 ```
 
-It worked when both files are listed and the image has 24G. A
-restore image that lies elsewhere can be a link:
-`ln -s /path/to/restore.ipsw ~/vmlab-templates/iso/macos-27.3.1-restore.ipsw`.
+It worked when the image has 24G and the script names these four, each with
+`added` or `kept` in front, or says that the configuration has everything
+already:
 
-### 5. Put the keys and the display value into the host configuration
-
-```sh
-~/vmlab-templates/macos-27-arm64/add-image-keys.sh ~/vmlab-image-keys-27.3.1.wcl
-rm ~/vmlab-image-keys-27.3.1.wcl
+```
+added pmp_clpc_name
+added dcp_interface
+added image_key "27.3.1" "system"
+added image_key "27.3.1" "os-cryptex"
 ```
 
-It worked when it says `Made` or `Added`, `2 image keys` and the name of the
-file `~/.config/vmlab/config.wcl`. The script keeps what the file has and shows
-no key.
-
-Now add your value for the display, at most 8 hexadecimal digits, in place of
-`VALUE`:
-
-```sh
-sed -i '/^ *apple *{ *$/a\    dcp_interface = "VALUE"' ~/.config/vmlab/config.wcl
-grep -c dcp_interface ~/.config/vmlab/config.wcl
-```
-
-It worked when the last command says `1`. The file then has this form:
+The script shows no key and no value. It keeps what
+`~/.config/vmlab/config.wcl` has. When that file has another value for one of
+the four, the script names it and changes nothing: compare the two, remove the
+wrong one and run the script again. The file then has this form:
 
 ```wcl
 import <vmlab-host.wcl>
 
 host {
   apple {
-    dcp_interface = "<at most 8 hexadecimal digits>"
-    image_key "27.3.1" "system"     { key = "<44 characters>" }
+    pmp_clpc_name = "<3 characters>"
+    dcp_interface = "<8 hexadecimal digits>"
+    image_key "27.3.1" "system" { key = "<44 characters>" }
     image_key "27.3.1" "os-cryptex" { key = "<44 characters>" }
   }
 }
 ```
 
-`pmp_clpc_name` in the same block may stay empty: macOS then starts and works,
-but it uses only the first four of the eight virtual CPUs.
+Keep this file private. A restore image that lies elsewhere can be a link:
+`ln -s /path/to/restore.ipsw ~/vmlab-templates/iso/macos-27.3.1-restore.ipsw`.
 
-Keep this file private.
-
-### 6. Build the template
+### 5. Build the template
 
 ```sh
 cd ~/vmlab-templates/macos-27-arm64
 vmlab template build
 ```
 
-`just macos-27-arm64-build` from the root of the repository does the same. Each
-run builds again, also when the template is there already.
+Each run builds again, also when the template is there already.
+`just macos-27-arm64-build` from the root of the repository does the same, but
+it skips a template that is there already.
 
 This takes 1 to 2 hours and up to 60 GB of disk space. The build checks the image
 and the keys, makes the disk, boots macOS two times without a network, makes
@@ -199,7 +200,7 @@ Check it with `vmlab template list`: it has a line with `aarch64`, `macos-27` an
 `27.3.1.0`. To stop a build, run `vmlab template stop macos-27`. A build that fails or is stopped leaves nothing
 in the template store.
 
-### 7. Start the example lab
+### 6. Start the example lab
 
 ```sh
 cd ~/vmlab-templates/examples/macos-27-arm64
@@ -210,7 +211,7 @@ It worked when the last line is `lab "macos-27-arm64" is up`. That takes a few
 seconds, and macOS then goes on starting: the login window comes 1 to 4 minutes
 later. The restore image is not needed any more after the build.
 
-### 8. Log in
+### 7. Log in
 
 With a viewer on the screen of the VM:
 
