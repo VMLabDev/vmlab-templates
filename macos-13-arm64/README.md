@@ -68,8 +68,9 @@ ls ~/vmlab-templates/macos-13-arm64
 ```
 
 It worked when the version is 0.53.0-alpha or newer, `vmlab-hv` has a path,
-and the folder has a `vmlab.wcl`. The manual page
-[Install](https://vmlab.io/manual/gs_install) has more on each step.
+and the folder has a `vmlab.wcl`. The installer may name `remote-viewer` as
+missing. This template does not need it: `vmlab-hv` has its own viewer. The
+manual page [Install](https://vmlab.io/manual/gs_install) has more on each step.
 
 ### 2. Check the host
 
@@ -95,9 +96,19 @@ echo 8192 | sudo tee /sys/module/udmabuf/parameters/size_limit_mb
 echo 'w /sys/module/udmabuf/parameters/size_limit_mb - - - - 8192' | sudo tee /etc/tmpfiles.d/udmabuf.conf
 ```
 
-With more than one GPU, vmlab takes the one that the host configuration marks as
-default. [Host configuration](https://vmlab.io/manual/guide_host) says how, and
-names the GPUs that macOS 13.5 was shown to work on.
+With more than one GPU, name the one that vmlab must use in
+`~/.config/vmlab/config.wcl`. `lspci -D | grep -E 'VGA|3D|Display'` shows the
+address of each one. Without this file, make it with these lines. With one, add
+only the `gpu` line, outside the block `host`:
+
+```wcl
+import <vmlab-host.wcl>
+
+gpu "main" { address = "0000:03:00.0" default = true }
+```
+
+[Host configuration](https://vmlab.io/manual/guide_host) names the GPUs that
+macOS 13.5 was shown to work on.
 
 ### 3. On the Mac: get the restore image
 
@@ -117,7 +128,8 @@ the folder:
 
 `pmp_clpc_name` may stay empty: macOS then starts and works, but it uses only
 the first four of the eight virtual CPUs. When the script warns that it did not
-find the value, it writes no second file. Go on without it and leave out step 5.
+find the value, it writes no second file. Go on without it: leave out the
+commands of step 4 that name `vmlab-image-keys-13.5.wcl`, and step 5.
 
 The manual page [macOS image keys](https://vmlab.io/manual/guide_macos_image_keys)
 says what the script does and what Apple sees.
@@ -130,19 +142,28 @@ SSH key, or it asks for the password.
 ```sh
 HOST=user@linux-host
 scp macos-13.5-restore.ipsw "$HOST":vmlab-templates/iso/
-scp vmlab-image-keys-13.5.wcl "$HOST":
-rm vmlab-image-keys-13.5.wcl
 ```
+
+If the script wrote `vmlab-image-keys-13.5.wcl`, copy it too and remove it from
+the Mac:
+
+```sh
+scp vmlab-image-keys-13.5.wcl "$HOST": &&
+  rm vmlab-image-keys-13.5.wcl
+```
+
+A restore image that is on the Linux host already can be a link instead:
+`ln -s /path/to/restore.ipsw ~/vmlab-templates/iso/macos-13.5-restore.ipsw`.
 
 Then on the Linux host:
 
 ```sh
-ls -lh ~/vmlab-templates/iso/macos-13.5-restore.ipsw ~/vmlab-image-keys-13.5.wcl
+ls -lhL ~/vmlab-templates/iso/macos-13.5-restore.ipsw
+ls -l ~/vmlab-image-keys-13.5.wcl
 ```
 
-It worked when both files are listed and the image has 13G. A restore image
-that lies elsewhere can be a link:
-`ln -s /path/to/restore.ipsw ~/vmlab-templates/iso/macos-13.5-restore.ipsw`.
+It worked when the image has 13G and, if you copied it, the second file is
+listed.
 
 ### 5. Put the value into the host configuration
 
