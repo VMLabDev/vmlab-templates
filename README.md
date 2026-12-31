@@ -179,6 +179,7 @@ it with `just fedora-asahi-remix-build`. See `fedora-asahi-remix/README.md`.
 |---|---|---|
 | `fedora-asahi-remix/` | Fedora Asahi Remix 44 (minimal) | `aarch64/fedora-asahi-remix` |
 | `macos-27-arm64/` | macOS 27.3.1 | `aarch64/macos-27` |
+| `macos-13-arm64/` | macOS 13.5 | `aarch64/macos-13` |
 
 `macos-27-arm64/` builds macOS 27.3.1 on the same machine from a restore image
 and keys that you supply. You must only use this template on Apple hardware. You are responsible for following Apple's software licence agreement.
@@ -187,6 +188,13 @@ It is local-only, has no `registry` and is not part of `just build-arm64`: vmlab
 refuses to push or export it. Build it with `just macos-27-arm64-build`. The
 login is `vmlab` / `vmlab123!`. [The template README](macos-27-arm64/README.md)
 has the steps from nothing to a desktop.
+
+`macos-13-arm64/` builds macOS 13.5 on the same machine from a restore image
+that you supply. It needs no keys. You must only use this template on Apple hardware. You are responsible for following Apple's software licence agreement.
+
+It is local-only in the same way. Build it with `just macos-13-arm64-build`. The
+login is `vmlab` / `vmlab123!`. [Its README](macos-13-arm64/README.md) has the
+steps from nothing to a desktop.
 
 ## Conventions
 
@@ -197,8 +205,8 @@ has the steps from nothing to a desktop.
   (`/root/vmlab-password`, or `C:\ProgramData\vmlab\password.txt` on
   Windows). The "Login password" section of each template's README says how
   to read or set it. The templates built from local media (the `iso/`
-  Windows and vintage targets), `macos-tahoe` and `macos-27-arm64` still keep
-  their build credentials.
+  Windows and vintage targets), `macos-tahoe`, `macos-27-arm64` and
+  `macos-13-arm64` still keep their build credentials.
 - The QEMU guest agent is installed and enabled, so lab clones come up
   with the "ready" flag and support `vmlab exec` / `vmlab cp`.
 - Versions are pinned; ISO/qcow2 sources carry sha256 sums from the
