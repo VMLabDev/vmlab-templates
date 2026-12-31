@@ -231,10 +231,11 @@ vmlab template build    # download, install, seal into the local store
 vmlab template list     # confirm it landed
 ```
 
-Builds are idempotent: a template already in the store is skipped (per
-`vmlab template exists`; run `vmlab template rm <ref>` to force a
-rebuild), and templates with a `fetch-deps.sh` get their payloads staged
-automatically. Requires vmlab with the `template exists` verb.
+The `just` build recipes skip a template that is already in the store, in any
+version. They look in `vmlab template list --json` and need `jq` for it. To
+build it again, remove it with `vmlab template rm <arch>/<name>@<version>`, or
+run `vmlab template build` by hand, which never skips. The recipes also run the
+`fetch-deps.sh` of a template that has one.
 
 Reference a built template from a lab:
 

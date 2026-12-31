@@ -28,7 +28,8 @@ rebuild:
 template-build dir ref:
 	#!/usr/bin/env bash
 	set -euo pipefail
-	if found=$(vmlab template exists '{{ ref }}' 2>/dev/null); then
+	found=$(scripts/template-in-store.sh '{{ ref }}')
+	if [ -n "$found" ]; then
 		echo "$found already in the store; skipping (vmlab template rm to rebuild)"
 		exit 0
 	fi
@@ -233,7 +234,8 @@ freedos-build:
 	set -euo pipefail
 	# --version pins 1.3 (the upstream release) instead of auto-incrementing, so
 	# rebuilds stay 1.3 — the FreeDOS version, not a vmlab build counter.
-	if found=$(vmlab template exists 'x86/freedos-1.3' 2>/dev/null); then
+	found=$(scripts/template-in-store.sh 'x86/freedos-1.3')
+	if [ -n "$found" ]; then
 		echo "$found already in the store; skipping (vmlab template rm to rebuild)"
 		exit 0
 	fi
