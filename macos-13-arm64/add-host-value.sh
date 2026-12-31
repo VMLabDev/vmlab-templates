@@ -23,9 +23,9 @@ if [ ! -s "$config" ]; then
   exit 0
 fi
 
-value() { sed -E 's/^[[:space:]]*[a-z_]+[[:space:]]*=[[:space:]]*//; s/[[:space:]]*$//'; }
-if grep -Ev '^[[:space:]]*//' "$config" | grep -q "$field"; then
-  old=$(grep -E "^[[:space:]]*$field[[:space:]]*=" "$config" || true)
+# The quoted value of the field, wherever on its line the field is.
+value() { grep -oE "$field[[:space:]]*=[[:space:]]*\"[^\"]*\"" | sed 's/^[^"]*//'; }
+if old=$(grep -Ev '^[[:space:]]*//' "$config" | grep "$field"); then
   if [ "$(value <<<"$old")" = "$(value <<<"$line")" ]; then
     echo "$config has this $field already."
     exit 0
