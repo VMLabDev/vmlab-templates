@@ -15,8 +15,7 @@ You must only use this template on Apple hardware. You are responsible for follo
 - **You supply** the restore image of macOS 13.5. It needs no keys. This
   repository does not have the image, and the build makes no request to Apple.
 - **Settings:** the build has no network and makes no Apple account. FileVault,
-  analytics and automatic updates are off. The build does not turn on location
-  services or Siri.
+  analytics, automatic updates, location services and Siri are off.
 
 ## What you need
 
@@ -31,7 +30,7 @@ You must only use this template on Apple hardware. You are responsible for follo
 | A Mac | any model, with an internet connection and 14 GB free, for steps 3 and 4 only |
 
 Time: the download on the Mac, then about 30 to 45 minutes for the build and
-about 5 minutes from `vmlab up` to the desktop.
+about 3 to 5 minutes from `vmlab up` to the desktop.
 
 ## From nothing to a desktop
 
@@ -127,9 +126,10 @@ the folder:
 - `vmlab-image-keys-13.5.wcl`, which has the one value `pmp_clpc_name` and no key
 
 `pmp_clpc_name` may stay empty: macOS then starts and works, but it uses only
-the first four of the eight virtual CPUs. When the script warns that it did not
-find the value, it writes no second file. Go on without it: leave out the
-commands of step 4 that name `vmlab-image-keys-13.5.wcl`, and step 5.
+the first four of the eight virtual CPUs, and the build begins with a warning
+that says so. When the script warns that it did not find the value, it writes no
+second file. Go on without it: leave out the commands of step 4 that name
+`vmlab-image-keys-13.5.wcl`, and step 5.
 
 The manual page [macOS image keys](https://vmlab.io/manual/guide_macos_image_keys)
 says what the script does and what Apple sees.
@@ -228,7 +228,8 @@ vmlab up
 
 It worked when the last line is `lab "macos-13-arm64" is up`. That takes less
 than a minute, and macOS then goes on starting: the login window comes 1 to 4
-minutes later. The restore image is not needed any more after the build.
+minutes after the start. The restore image is not needed any more after the
+build.
 
 ### 8. Log in
 
@@ -238,10 +239,11 @@ With a viewer on the screen of the VM:
 vmlab console guest
 ```
 
-Type `vmlab123!` at the login window and press Enter, also when no user name
-and no typed letters show.
+Type `vmlab123!` at the login window and press Enter.
 
-Without a viewer, wait until the login window is there, and send the keys:
+Without a viewer, wait until the login window is there, and send the keys. The
+first line says `has not answered yet` until macOS has started, and then prints
+a number:
 
 ```sh
 until vmlab exec guest -- pgrep -x loginwindow; do sleep 5; done
@@ -249,12 +251,16 @@ sleep 120
 for key in v m l a b 1 2 3 shift-1 enter; do vmlab vm sendkeys guest "$key"; done
 sleep 30
 vmlab exec guest -- stat -f %Su /dev/console
-vmlab vm screenshot guest desktop.png
+vmlab vm screenshot guest ~/desktop.png
 ```
 
 It worked when `stat` says `vmlab` and not `root`. While it says `root`, wait a
 minute and send the keys again. The desktop with the Dock follows 1 to 2
-minutes after the login.
+minutes after the login: take the picture again when it is not there yet.
+
+macOS can restart by itself in the first minutes. The login window then comes
+back, and `stat` says `root` or the agent does not answer for a while. Log in
+again in the same way.
 
 ### Stop and remove
 
@@ -267,18 +273,17 @@ vmlab template rm aarch64/macos-13@13.5.0     # remove the template
 
 ## Known limits
 
-- Without `pmp_clpc_name` macOS uses four of its eight CPUs, and the build is
-  slower and may need more tries.
+- Without `pmp_clpc_name` macOS counts eight CPUs but uses only four, and the
+  build is slower and may need more tries.
 - The example lab has a closed network: the guest reaches the lab and nothing
   outside it.
 - The password cannot be changed in the guest, and FileVault, encrypted volumes
   and the protected items of the keychain do not work.
-- The login window does not draw the wallpaper, the name and picture of the
-  user, and the letters that you type. The keys arrive all the same.
 - The guest is slow for the first minutes after each login.
 - Some icons of the Dock can be blank in the first start on a host, while the
   GPU driver compiles shaders.
 - There is no sound unless the VM sets `audio = true`, and it can have breaks.
 - Online snapshots are refused. Offline snapshots work.
-- Some starts end in a panic of the guest in the first minutes. Start the VM
-  again.
+- Some starts end in a panic of the guest in the first minutes, also after the
+  login. macOS then restarts by itself in the running VM. If it does not come
+  back, start the VM again with `vmlab down` and `vmlab up`.
