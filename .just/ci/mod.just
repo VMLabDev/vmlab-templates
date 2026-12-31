@@ -18,12 +18,17 @@ main:
 
 # Everything a change must pass before it can merge
 [group('ci')]
-check: wcl-sync-check validation-tool-check wcl-check examples-check docs-tool-check docs-build
+check: wcl-sync-check validation-tool-check image-keys-check wcl-check examples-check docs-tool-check docs-build
 
 # Verify tolerated host prerequisites never hide unrelated validation errors
 [group('ci')]
 validation-tool-check: require-uv
 	uv run python scripts/test-validate-templates.py
+
+# Verify how macos-27-arm64 joins keys and values with a host configuration
+[group('ci')]
+image-keys-check: require-uv
+	uv run python scripts/test-add-image-keys.py
 
 # Verify docs CLI pinning without network access or tool installation
 [group('ci')]
