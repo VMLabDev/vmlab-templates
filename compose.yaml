@@ -10,6 +10,8 @@ services:
       VMLAB_FASTPATH: "off"
     volumes:
       - .:/lab
+      # Keep the same store when switching between machine and per-user images.
+      - vmlab-template-store:/var/lib/vmlab/templates
       - vmlab-template-store:/root/.local/share/vmlab/templates
       - vmlab-template-work:/var/lib/vmlab/work
       - vmlab-artefacts:/root/.cache/vmlab/artefacts
