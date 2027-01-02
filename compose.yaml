@@ -8,9 +8,11 @@ services:
     environment:
       VMLAB_WEB_UP: "0"
       VMLAB_FASTPATH: "off"
+      # Use the private store even when the image includes /var/lib/vmlab/templates.
+      XDG_DATA_HOME: /var/lib/vmlab-web
     volumes:
       - .:/lab
-      - vmlab-template-store:/root/.local/share/vmlab/templates
+      - vmlab-template-store:/var/lib/vmlab-web/vmlab/templates
       - vmlab-template-work:/var/lib/vmlab/work
       - vmlab-artefacts:/root/.cache/vmlab/artefacts
     restart: unless-stopped

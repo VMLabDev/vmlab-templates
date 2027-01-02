@@ -53,7 +53,8 @@ cd "$(mktemp -d)"
 curl -fsSL https://vmlab.io/install.sh | sh -s -- --version "$VERSION" --insecure-skip-signature --fetch "$ASSET"
 mkdir -p ~/.local/opt
 tar -xzf "$ASSET" -C ~/.local/opt
-export PATH="$HOME/.local/bin:$HOME/.local/opt/vmlab-hv-$VERSION-linux-x86_64/bin:$PATH"
+# Look in /usr/local/bin first, then in the older per-user install.
+export PATH="/usr/local/bin:$HOME/.local/bin:$HOME/.local/opt/vmlab-hv-$VERSION-linux-x86_64/bin:$PATH"
 git clone https://github.com/VMLabDev/vmlab-templates.git ~/vmlab-templates
 ```
 

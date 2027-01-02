@@ -31,7 +31,8 @@ OUT="haos_generic-aarch64-${VER}.qcow2"
 # The aarch64 agent binary, built by ../../vmlab/guest/build-agent.sh and
 # installed into the guest asset dir (or pointed at by VMLAB_GUEST_ASSET_DIR).
 agent_bin=""
-for d in "${VMLAB_GUEST_ASSET_DIR:-}" /usr/share/vmlab/guest "$HOME/.local/share/vmlab/guest"; do
+for d in "${VMLAB_GUEST_ASSET_DIR:-}" /usr/local/lib/vmlab/current/guest \
+         /usr/share/vmlab/guest "$HOME/.local/share/vmlab/guest"; do
     [ -n "$d" ] || continue
     if [ -f "$d/agent/linux-aarch64/vmlab-agent" ]; then
         agent_bin="$d/agent/linux-aarch64/vmlab-agent"
@@ -41,7 +42,8 @@ done
 [ -n "$agent_bin" ] || {
     echo "error: no linux-aarch64 vmlab-agent found; build it with" >&2
     echo "  ../../vmlab/guest/build-agent.sh linux-aarch64" >&2
-    echo "and install it under ~/.local/share/vmlab/guest/agent/linux-aarch64/" >&2
+    echo "expected agent/linux-aarch64/vmlab-agent under /usr/local/lib/vmlab/current/guest," >&2
+    echo "/usr/share/vmlab/guest or $HOME/.local/share/vmlab/guest (or set VMLAB_GUEST_ASSET_DIR)" >&2
     exit 1
 }
 echo "using agent: $agent_bin"

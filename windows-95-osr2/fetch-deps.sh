@@ -73,8 +73,17 @@ echo "vmlab: patched Windows 9x installation files" > ./src/VMLABSRC.TXT
 # come from the bootstrap ISO's install-9x.bat (a batch file needs COMMAND.COM).
 # VMLAB.BAT copies it to C:\VMLAB during the DOS stage instead, and
 # MSBATCH.INF registers it under RunServices directly.
-AGENT="${VMLAB_GUEST_ASSET_DIR:-$HOME/.local/share/vmlab/guest}/agent/windows-9x-x86/vmlab-agent-legacy.exe"
-[ -f "$AGENT" ] || { echo "fetch-deps: no 9x agent at $AGENT (install vmlab's guest assets)" >&2; exit 1; }
+agent_path=agent/windows-9x-x86/vmlab-agent-legacy.exe
+machine=/usr/local/lib/vmlab/current/guest
+legacy="$HOME/.local/share/vmlab/guest"
+AGENT="${VMLAB_GUEST_ASSET_DIR:-$machine}/$agent_path"
+if [ -z "${VMLAB_GUEST_ASSET_DIR:-}" ] && [ ! -f "$AGENT" ]; then
+    AGENT="$legacy/$agent_path"
+fi
+[ -f "$AGENT" ] || {
+    echo "fetch-deps: missing $agent_path under ${VMLAB_GUEST_ASSET_DIR:-$machine or $legacy}" >&2
+    exit 1
+}
 cp "$AGENT" ./src/VMLABAGT.EXE
 
 echo "staged src/${DST_DIR} (patched) + answer/ + scripts/install.ws (ID from ${KEY_VAR})"

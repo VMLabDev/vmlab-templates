@@ -25,8 +25,9 @@ the Mac mini of 2020, emulated by vmlab-hv on an x86_64 host. Store ref:
   template build), and its vmlab-hv. Point `vmlab_hv` in
   `~/.config/vmlab/config.wcl` at the vmlab-hv binary, or put it on `PATH`.
 - The `linux-aarch64` vmlab agent (`guest/build-agent.sh linux-aarch64` in
-  the vmlab checkout), in `~/.local/share/vmlab/guest/agent/linux-aarch64/`
-  or under `VMLAB_GUEST_ASSET_DIR`.
+  the vmlab checkout) goes in `/usr/local/lib/vmlab/current/guest/agent/linux-aarch64/`
+  or, for older installs, `~/.local/share/vmlab/guest/agent/linux-aarch64/`.
+  Set `VMLAB_GUEST_ASSET_DIR` to override the guest directory.
 - guestfish (libguestfs): the build writes the agent into the image with it.
 - For `fetch-deps.sh`: a vmlab checkout (default `../../vmlab`, the sibling
   of this repo, else `VMLAB_SRC`), `unzip`, `mkfs.fat`, `mcopy`, `sfdisk` and
